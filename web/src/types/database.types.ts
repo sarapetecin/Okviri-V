@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -235,8 +235,9 @@ export type Database = {
           id: number
           na_prodaj: boolean
           nabavna_cena: number | null
-          oznaka: string | null
+          naziv_barve: string | null
           prodajna_cena: number
+          serijska_stevilka: string | null
           sirina: number | null
           ustvarjeno_at: string
           vzorec: string
@@ -246,8 +247,9 @@ export type Database = {
           id?: number
           na_prodaj?: boolean
           nabavna_cena?: number | null
-          oznaka?: string | null
+          naziv_barve?: string | null
           prodajna_cena: number
+          serijska_stevilka?: string | null
           sirina?: number | null
           ustvarjeno_at?: string
           vzorec: string
@@ -257,8 +259,9 @@ export type Database = {
           id?: number
           na_prodaj?: boolean
           nabavna_cena?: number | null
-          oznaka?: string | null
+          naziv_barve?: string | null
           prodajna_cena?: number
+          serijska_stevilka?: string | null
           sirina?: number | null
           ustvarjeno_at?: string
           vzorec?: string
@@ -277,37 +280,37 @@ export type Database = {
         Row: {
           barva: string | null
           dobavitelj_id: number | null
-          dodatni_opis: string | null
+          dolzina: number | null
           id: number
           na_prodaj: boolean
           nabavna_cena: number | null
           naziv: string
-          oznaka: string | null
           prodajna_cena: number
+          sirina: number | null
           ustvarjeno_at: string
         }
         Insert: {
           barva?: string | null
           dobavitelj_id?: number | null
-          dodatni_opis?: string | null
+          dolzina?: number | null
           id?: number
           na_prodaj?: boolean
           nabavna_cena?: number | null
           naziv: string
-          oznaka?: string | null
           prodajna_cena: number
+          sirina?: number | null
           ustvarjeno_at?: string
         }
         Update: {
           barva?: string | null
           dobavitelj_id?: number | null
-          dodatni_opis?: string | null
+          dolzina?: number | null
           id?: number
           na_prodaj?: boolean
           nabavna_cena?: number | null
           naziv?: string
-          oznaka?: string | null
           prodajna_cena?: number
+          sirina?: number | null
           ustvarjeno_at?: string
         }
         Relationships: [
@@ -530,13 +533,6 @@ export type Database = {
           vrstni_red?: number
         }
         Relationships: [
-          {
-            foreignKeyName: "postavka_paspartu_paspartu_id_fkey"
-            columns: ["paspartu_id"]
-            isOneToOne: false
-            referencedRelation: "partner_katalog_paspartujev"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "postavka_paspartu_paspartu_id_fkey"
             columns: ["paspartu_id"]
@@ -888,51 +884,27 @@ export type Database = {
       partner_katalog_okvirjev: {
         Row: {
           id: number | null
-          oznaka: string | null
+          naziv_barve: string | null
           prodajna_cena: number | null
+          serijska_stevilka: string | null
           sirina: number | null
           vzorec: string | null
         }
         Insert: {
           id?: number | null
-          oznaka?: string | null
+          naziv_barve?: string | null
           prodajna_cena?: number | null
+          serijska_stevilka?: string | null
           sirina?: number | null
           vzorec?: string | null
         }
         Update: {
           id?: number | null
-          oznaka?: string | null
+          naziv_barve?: string | null
           prodajna_cena?: number | null
+          serijska_stevilka?: string | null
           sirina?: number | null
           vzorec?: string | null
-        }
-        Relationships: []
-      }
-      partner_katalog_paspartujev: {
-        Row: {
-          barva: string | null
-          dodatni_opis: string | null
-          id: number | null
-          naziv: string | null
-          oznaka: string | null
-          prodajna_cena: number | null
-        }
-        Insert: {
-          barva?: string | null
-          dodatni_opis?: string | null
-          id?: number | null
-          naziv?: string | null
-          oznaka?: string | null
-          prodajna_cena?: number | null
-        }
-        Update: {
-          barva?: string | null
-          dodatni_opis?: string | null
-          id?: number | null
-          naziv?: string | null
-          oznaka?: string | null
-          prodajna_cena?: number | null
         }
         Relationships: []
       }

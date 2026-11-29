@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -33,7 +34,7 @@ export default async function NovPaspartuPage({
 
     const sporociloNapake =
         napaka === "neveljavni-podatki"
-            ? "Preveri naziv, barvo in vnesene cene."
+            ? "Preveri naziv, barvo, dimenzije in vnesene cene."
             : napaka === "shranjevanje"
                 ? "Paspartuja ni bilo mogoče shraniti."
                 : null;
@@ -136,20 +137,40 @@ export default async function NovPaspartuPage({
                             />
                         </div>
 
-                        <div className="sm:col-span-2">
+                        <div>
                             <label
-                                htmlFor="dodatniOpis"
+                                htmlFor="sirina"
                                 className="mb-2 block text-sm font-medium text-slate-700"
                             >
-                                Dodatni opis
+                                Širina
                             </label>
 
-                            <textarea
-                                id="dodatniOpis"
-                                name="dodatniOpis"
-                                rows={3}
-                                maxLength={500}
-                                placeholder="Dodatni opis paspartuja"
+                            <input
+                                id="sirina"
+                                name="sirina"
+                                type="number"
+                                min="0.01"
+                                step="any"
+                                placeholder="Širina"
+                                className={inputClassName}
+                            />
+                        </div>
+
+                        <div>
+                            <label
+                                htmlFor="dolzina"
+                                className="mb-2 block text-sm font-medium text-slate-700"
+                            >
+                                Dolžina
+                            </label>
+
+                            <input
+                                id="dolzina"
+                                name="dolzina"
+                                type="number"
+                                min="0.01"
+                                step="any"
+                                placeholder="Dolžina"
                                 className={inputClassName}
                             />
                         </div>
@@ -228,7 +249,7 @@ export default async function NovPaspartuPage({
 
                             <span>
                                 <span className="block text-sm font-semibold text-slate-900">
-                                    Paspartu je na prodaj
+                                    Paspartu je naprodaj
                                 </span>
 
                                 <span className="mt-1 block text-sm text-slate-600">

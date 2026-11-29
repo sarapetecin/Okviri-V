@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -42,18 +43,17 @@ export default async function UrediPaspartuPage({
     ] = await Promise.all([
         supabase
             .from("paspartu")
-            .select(
-                `
-          id,
-          naziv,
-          oznaka,
-          dodatni_opis,
-          dobavitelj_id,
-          prodajna_cena,
-          nabavna_cena,
-          na_prodaj
-        `,
-            )
+            .select(`
+                id,
+                naziv,
+                barva,
+                sirina,
+                dolzina,
+                dobavitelj_id,
+                prodajna_cena,
+                nabavna_cena,
+                na_prodaj
+            `)
             .eq("id", paspartuId)
             .maybeSingle(),
 
@@ -69,13 +69,16 @@ export default async function UrediPaspartuPage({
 
     const shraniPaspartu = urediPaspartu.bind(null, paspartu.id);
 
+    const inputClassName =
+        "mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition focus:border-slate-700 focus:ring-2 focus:ring-slate-200";
+
     return (
         <main className="min-h-screen bg-slate-100">
             <header className="border-b border-slate-200 bg-white">
                 <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
                     <div>
                         <p className="text-sm font-semibold uppercase tracking-wider text-slate-500">
-                            Materiali
+                            Materiali · Paspartuji
                         </p>
 
                         <h1 className="text-xl font-bold text-slate-900">
@@ -99,7 +102,7 @@ export default async function UrediPaspartuPage({
                         className="mb-6 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-red-700"
                     >
                         {napaka === "neveljavni-podatki"
-                            ? "Preveri vnesene podatke."
+                            ? "Preveri naziv, barvo, dimenzije in vnesene cene."
                             : "Paspartuja ni bilo mogoče shraniti."}
                     </div>
                 )}
@@ -125,35 +128,101 @@ export default async function UrediPaspartuPage({
 
                             <input
                                 name="naziv"
+                                type="text"
                                 required
                                 maxLength={200}
                                 defaultValue={paspartu.naziv}
-                                className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900"
+                                className={inputClassName}
                             />
                         </label>
 
                         <label className="block">
                             <span className="text-sm font-semibold text-slate-700">
-                                Oznaka
+                                Barva
                             </span>
 
                             <input
-                                name="oznaka"
+                                name="barva"
+                                type="text"
                                 maxLength={100}
-                                defaultValue={paspartu.oznaka ?? ""}
-                                className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900"
+                                defaultValue={paspartu.barva ?? ""}
+                                placeholder="Na primer: bela"
+                                className={inputClassName}
                             />
                         </label>
 
                         <label className="block">
+                            <span className="text-sm font-semibold text-slate-700">
+                                Širina
+                            </span>
+
+                            <input
+                                name="sirina"
+                                type="number"
+                                min="0.01"
+                                step="any"
+                                defaultValue={paspartu.sirina ?? ""}
+                                className={inputClassName}
+                            />
+                        </label>
+
+                        <label className="block">
+                            <span className="text-sm font-semibold text-slate-700">
+                                Dolžina
+                            </span>
+
+                            <input
+                                name="dolzina"
+                                type="number"
+                                min="0.01"
+                                step="any"
+                                defaultValue={paspartu.dolzina ?? ""}
+                                className={inputClassName}
+                            />
+                        </label>
+
+                        <label className="block">
+                            <span className="text-sm font-semibold text-slate-700">
+                                Prodajna cena (€) *
+                            </span>
+
+                            <input
+                                name="prodajnaCena"
+                                type="number"
+                                required
+                                min="0"
+                                step="0.01"
+                                defaultValue={paspartu.prodajna_cena}
+                                className={inputClassName}
+                            />
+                        </label>
+
+                        <label className="block">
+                            <span className="text-sm font-semibold text-slate-700">
+                                Nabavna cena (€)
+                            </span>
+
+                            <input
+                                name="nabavnaCena"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                defaultValue={paspartu.nabavna_cena ?? ""}
+                                className={inputClassName}
+                            />
+                        </label>
+
+                        <label className="block sm:col-span-2">
                             <span className="text-sm font-semibold text-slate-700">
                                 Dobavitelj
                             </span>
 
                             <select
                                 name="dobaviteljId"
-                                defaultValue={paspartu.dobavitelj_id?.toString() ?? ""}
-                                className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900"
+                                defaultValue={
+                                    paspartu.dobavitelj_id?.toString() ?? ""
+                                }
+                                className={inputClassName}
                             >
                                 <option value="">Brez dobavitelja</option>
 
@@ -167,51 +236,6 @@ export default async function UrediPaspartuPage({
                                 ))}
                             </select>
                         </label>
-
-                        <label className="block">
-                            <span className="text-sm font-semibold text-slate-700">
-                                Prodajna cena na m² *
-                            </span>
-
-                            <input
-                                name="prodajnaCena"
-                                type="number"
-                                required
-                                min="0"
-                                step="0.01"
-                                defaultValue={paspartu.prodajna_cena}
-                                className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900"
-                            />
-                        </label>
-
-                        <label className="block">
-                            <span className="text-sm font-semibold text-slate-700">
-                                Nabavna cena
-                            </span>
-
-                            <input
-                                name="nabavnaCena"
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                defaultValue={paspartu.nabavna_cena ?? ""}
-                                className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900"
-                            />
-                        </label>
-
-                        <label className="block sm:col-span-2">
-                            <span className="text-sm font-semibold text-slate-700">
-                                Dodatni opis
-                            </span>
-
-                            <textarea
-                                name="dodatniOpis"
-                                rows={4}
-                                maxLength={500}
-                                defaultValue={paspartu.dodatni_opis ?? ""}
-                                className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900"
-                            />
-                        </label>
                     </div>
 
                     <label className="mt-6 flex items-center gap-3">
@@ -223,11 +247,11 @@ export default async function UrediPaspartuPage({
                         />
 
                         <span className="text-sm font-medium text-slate-700">
-                            Paspartu je na prodaj
+                            Paspartu je naprodaj
                         </span>
                     </label>
 
-                    <div className="mt-8 flex flex-wrap gap-3">
+                    <div className="mt-8 flex flex-wrap gap-3 border-t border-slate-200 pt-6">
                         <button
                             type="submit"
                             className="rounded-lg bg-slate-900 px-5 py-2.5 font-semibold text-white hover:bg-slate-700"

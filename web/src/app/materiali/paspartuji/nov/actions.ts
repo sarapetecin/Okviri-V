@@ -1,3 +1,4 @@
+
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -42,11 +43,6 @@ const novPaspartuSchema = z.object({
         z.string().trim().max(100).nullable(),
     ),
 
-    dodatniOpis: z.preprocess(
-        prazenNiz,
-        z.string().trim().max(500).nullable(),
-    ),
-
     prodajnaCena: z.coerce
         .number()
         .min(0, "Prodajna cena ne sme biti negativna."),
@@ -62,6 +58,16 @@ const novPaspartuSchema = z.object({
     dobaviteljId: z.preprocess(
         praznoStevilo,
         z.coerce.number().int().positive().nullable(),
+    ),
+
+    sirina: z.preprocess(
+        praznoStevilo,
+        z.coerce.number().positive().nullable(),
+    ),
+
+    dolzina: z.preprocess(
+        praznoStevilo,
+        z.coerce.number().positive().nullable(),
     ),
 
     naProdaj: z.boolean(),
@@ -80,10 +86,11 @@ export async function ustvariPaspartu(formData: FormData) {
     const rezultat = novPaspartuSchema.safeParse({
         naziv: formData.get("naziv"),
         barva: formData.get("barva"),
-        dodatniOpis: formData.get("dodatniOpis"),
         prodajnaCena: formData.get("prodajnaCena"),
         nabavnaCena: formData.get("nabavnaCena"),
         dobaviteljId: formData.get("dobaviteljId"),
+        sirina: formData.get("sirina"),
+        dolzina: formData.get("dolzina"),
         naProdaj: formData.get("naProdaj") === "on",
     });
 
@@ -101,10 +108,11 @@ export async function ustvariPaspartu(formData: FormData) {
     const { error } = await supabase.from("paspartu").insert({
         naziv: rezultat.data.naziv,
         barva: rezultat.data.barva,
-        dodatni_opis: rezultat.data.dodatniOpis,
         prodajna_cena: rezultat.data.prodajnaCena,
         nabavna_cena: rezultat.data.nabavnaCena,
         dobavitelj_id: rezultat.data.dobaviteljId,
+        sirina: rezultat.data.sirina,
+        dolzina: rezultat.data.dolzina,
         na_prodaj: rezultat.data.naProdaj,
     });
 
