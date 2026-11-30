@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 
 type Okvir = {
   id: number;
-  oznaka: string | null;
+  serijska_stevilka: string | null;
+  naziv_barve: string | null;
   vzorec: string;
   sirina: number | null;
   prodajna_cena: number;
@@ -41,7 +42,8 @@ export function IzbiraOkvirja({
     return okvirji
       .filter((okvir) => {
         const besedilo = [
-          okvir.oznaka,
+          okvir.serijska_stevilka,
+          okvir.naziv_barve,
           okvir.vzorec,
           okvir.dobavitelj?.naziv,
         ]
@@ -78,7 +80,7 @@ export function IzbiraOkvirja({
           type="search"
           value={iskanje}
           onChange={(event) => setIskanje(event.target.value)}
-          placeholder="Išči po oznaki, vzorcu ali dobavitelju"
+          placeholder="Išči po vzorcu, serijski številki, barvi ali dobavitelju"
           className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-slate-700 focus:ring-2 focus:ring-slate-200"
         />
 
@@ -109,7 +111,9 @@ export function IzbiraOkvirja({
                 <div className="flex flex-col justify-between gap-2 sm:flex-row">
                   <div>
                     <p className="font-semibold text-slate-900">
-                      {okvir.oznaka ?? "Brez oznake"} – {okvir.vzorec}
+                      {[okvir.vzorec, okvir.serijska_stevilka, okvir.naziv_barve]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
 
                     <p className="mt-1 text-sm text-slate-600">
@@ -139,7 +143,7 @@ export function IzbiraOkvirja({
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           Izbran okvir:{" "}
           <strong>
-            {izbraniOkvir.oznaka ?? izbraniOkvir.vzorec}
+            {izbraniOkvir.vzorec}
           </strong>
         </div>
       )}

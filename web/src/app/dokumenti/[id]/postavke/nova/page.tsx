@@ -75,12 +75,12 @@ export default async function NovaPostavkaPage({
     jePartner
       ? supabase
         .from("partner_katalog_okvirjev")
-        .select("id, vzorec, oznaka, sirina, prodajna_cena")
+        .select("id, vzorec, serijska_stevilka, naziv_barve, sirina, prodajna_cena")
         .order("vzorec")
         .range(od, doVkljucno)
       : supabase
         .from("okvir")
-        .select("id, vzorec, oznaka, sirina, prodajna_cena")
+        .select("id, vzorec, serijska_stevilka, naziv_barve, sirina, prodajna_cena")
         .eq("na_prodaj", true)
         .order("vzorec")
         .range(od, doVkljucno);
@@ -111,17 +111,13 @@ export default async function NovaPostavkaPage({
     jePartner
       ? supabase
         .from("partner_katalog_paspartujev")
-        .select(
-          "id, oznaka, naziv, dodatni_opis, prodajna_cena",
-        )
-        .order("oznaka")
+        .select("id, naziv, barva, prodajna_cena")
+        .order("naziv")
       : supabase
         .from("paspartu")
-        .select(
-          "id, oznaka, naziv, dodatni_opis, prodajna_cena",
-        )
+        .select("id, naziv, barva, prodajna_cena")
         .eq("na_prodaj", true)
-        .order("oznaka"),
+        .order("naziv"),
 
     jePartner
       ? supabase
@@ -163,6 +159,8 @@ export default async function NovaPostavkaPage({
         id: okvir.id,
         naziv: okvir.vzorec,
         opis: [
+          okvir.serijska_stevilka,
+          okvir.naziv_barve,
           okvir.sirina !== null
             ? `Širina ${okvir.sirina} cm`
             : null,
@@ -211,7 +209,7 @@ export default async function NovaPostavkaPage({
         id: paspartu.id,
         naziv: paspartu.naziv,
         opis: [
-          paspartu.dodatni_opis,
+          paspartu.barva,
           `${oblikujCeno(paspartu.prodajna_cena)}/m²`,
         ]
           .filter(Boolean)

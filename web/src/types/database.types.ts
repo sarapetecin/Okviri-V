@@ -537,6 +537,13 @@ export type Database = {
             foreignKeyName: "postavka_paspartu_paspartu_id_fkey"
             columns: ["paspartu_id"]
             isOneToOne: false
+            referencedRelation: "partner_katalog_paspartujev"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "postavka_paspartu_paspartu_id_fkey"
+            columns: ["paspartu_id"]
+            isOneToOne: false
             referencedRelation: "paspartu"
             referencedColumns: ["id"]
           },
@@ -905,6 +912,27 @@ export type Database = {
           serijska_stevilka?: string | null
           sirina?: number | null
           vzorec?: string | null
+        }
+        Relationships: []
+      }
+      partner_katalog_paspartujev: {
+        Row: {
+          barva: string | null
+          id: number | null
+          naziv: string | null
+          prodajna_cena: number | null
+        }
+        Insert: {
+          barva?: string | null
+          id?: number | null
+          naziv?: string | null
+          prodajna_cena?: number | null
+        }
+        Update: {
+          barva?: string | null
+          id?: number | null
+          naziv?: string | null
+          prodajna_cena?: number | null
         }
         Relationships: []
       }
@@ -1372,3 +1400,4 @@ export const Constants = {
     },
   },
 } as const
+

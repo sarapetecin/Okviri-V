@@ -4,9 +4,8 @@ import { useMemo, useState } from "react";
 
 type Paspartu = {
   id: number;
-  oznaka: string | null;
   naziv: string;
-  dodatni_opis: string | null;
+  barva: string | null;
   prodajna_cena: number;
   dobavitelj: {
     naziv: string;
@@ -47,9 +46,8 @@ export function IzbiraPaspartuja({
     return paspartuji
       .filter((paspartu) => {
         const besedilo = [
-          paspartu.oznaka,
           paspartu.naziv,
-          paspartu.dodatni_opis,
+          paspartu.barva,
           paspartu.dobavitelj?.naziv,
         ]
           .filter(Boolean)
@@ -95,7 +93,7 @@ export function IzbiraPaspartuja({
           type="search"
           value={iskanje}
           onChange={(event) => setIskanje(event.target.value)}
-          placeholder="Išči po oznaki, opisu ali dobavitelju"
+          placeholder="Išči po nazivu, barvi ali dobavitelju"
           className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-slate-700 focus:ring-2 focus:ring-slate-200"
         />
 
@@ -127,11 +125,11 @@ export function IzbiraPaspartuja({
                 <div className="flex flex-col justify-between gap-2 sm:flex-row">
                   <div>
                     <p className="font-semibold text-slate-900">
-                      {paspartu.oznaka ?? "Brez oznake"} –{" "}
+                      {paspartu.naziv}
                     </p>
 
                     <p className="mt-1 text-sm text-slate-600">
-                      {paspartu.dodatni_opis ?? "Brez dodatnega opisa"}
+                      {paspartu.barva ?? "Brez barve"}
                       {" · "}
                       {paspartu.dobavitelj?.naziv ?? "Brez dobavitelja"}
                     </p>
@@ -157,7 +155,7 @@ export function IzbiraPaspartuja({
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           Izbran paspartu:{" "}
           <strong>
-            {izbraniPaspartu.oznaka ?? izbraniPaspartu.naziv}
+            {izbraniPaspartu.naziv}
           </strong>
           {" · "}
           {oblikujZnesek(

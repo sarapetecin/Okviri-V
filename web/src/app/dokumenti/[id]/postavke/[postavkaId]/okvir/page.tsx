@@ -70,7 +70,8 @@ export default async function IzbiraOkvirjaPage({
     .select(
       `
         id,
-        oznaka,
+        serijska_stevilka,
+        naziv_barve,
         vzorec,
         sirina,
         prodajna_cena,
@@ -78,7 +79,7 @@ export default async function IzbiraOkvirjaPage({
       `,
     )
     .eq("na_prodaj", true)
-    .order("oznaka");
+    .order("vzorec");
 
   const { napaka } = await searchParams;
 

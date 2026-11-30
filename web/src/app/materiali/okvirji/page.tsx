@@ -66,7 +66,8 @@ export default async function OkvirjiPage({
             `
         id,
         vzorec,
-        oznaka,
+        serijska_stevilka,
+        naziv_barve,
         sirina,
         prodajna_cena,
         nabavna_cena,
@@ -83,7 +84,11 @@ export default async function OkvirjiPage({
         .range(od, doVkljucno);
 
     if (iskanje) {
-        poizvedba = poizvedba.ilike("vzorec", `%${iskanje}%`);
+        const varnoIskanje = iskanje.replace(/[,()"\\]/g, " ");
+
+        poizvedba = poizvedba.or(
+            `vzorec.ilike.%${varnoIskanje}%,serijska_stevilka.ilike.%${varnoIskanje}%,naziv_barve.ilike.%${varnoIskanje}%`,
+        );
     }
 
     const {
@@ -180,7 +185,7 @@ export default async function OkvirjiPage({
                         name="iskanje"
                         type="search"
                         defaultValue={iskanje}
-                        placeholder="Poišči po vzorcu ali oznaki"
+                        placeholder="Poišči po vzorcu, serijski številki ali barvi"
                         className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none focus:border-slate-700 focus:ring-2 focus:ring-slate-200"
                     />
 
@@ -253,9 +258,11 @@ export default async function OkvirjiPage({
                                                         {okvir.vzorec}
                                                     </p>
 
-                                                    {okvir.oznaka && (
+                                                    {(okvir.serijska_stevilka || okvir.naziv_barve) && (
                                                         <p className="mt-1 text-xs text-slate-500">
-                                                            {okvir.oznaka}
+                                                            {[okvir.serijska_stevilka, okvir.naziv_barve]
+                                                                .filter(Boolean)
+                                                                .join(" · ")}
                                                         </p>
                                                     )}
                                                 </td>
