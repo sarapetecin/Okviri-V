@@ -143,6 +143,8 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
         (vsota, postavka) => vsota + postavka.cena_postavke,
         0,
     );
+    // Ko sta prikazana Podokvir ali Opombe, je prostora za druge stolpce manj.
+    const manjProstora = prikaziPodokvir || prikaziOpombe;
     const nazivDokumenta =
         dokument.vrsta === "ponudba" ? "PONUDBA" : "NAROČILO";
     return (
@@ -323,7 +325,7 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                                     <th className="w-[6%] border border-slate-300 px-1 py-1">
                                         Širina
                                     </th>
-                                    {prikaziOkvir && <th className="border border-slate-300 px-1 py-1">
+                                    {prikaziOkvir && <th className={`border border-slate-300 px-1 py-1 ${manjProstora ? "w-[13%]" : "w-[15%]"}`}>
                                         Okvir + zunanji okvirji
                                     </th>}
                                     {prikaziPodokvir && <th className="border border-slate-300 px-1 py-1">
@@ -332,10 +334,10 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                                     {prikaziPaspartu && <th className="border border-slate-300 px-1 py-1">
                                         Paspartu
                                     </th>}
-                                    {prikaziSteklo && <th className="border border-slate-300 px-1 py-1 w-[18%]">
+                                    {prikaziSteklo && <th className={`border border-slate-300 px-1 py-1 ${manjProstora ? "w-[12%]" : "w-[14%]"}`}>
                                         Steklo
                                     </th>}
-                                    {prikaziOpis && <th className="border border-slate-300 px-1 py-1 w-[9%]">
+                                    {prikaziOpis && <th className={`border border-slate-300 px-1 py-1 ${manjProstora ? "w-[12%]" : "w-[15%]"}`}>
                                         Opis slike
                                     </th>}
                                     {prikaziOpombe && <th className="border border-slate-300 px-1 py-1">

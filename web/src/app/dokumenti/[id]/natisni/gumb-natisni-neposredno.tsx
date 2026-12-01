@@ -49,7 +49,8 @@ export function GumbNatisniNeposredno({
             return;
         }
 
-        setDatum(cetrtekNaslednjiTeden(new Date()));
+        // Že shranjen rok ostane; privzeti četrtek je samo, če roka še ni.
+        setDatum(trenutniRok ?? cetrtekNaslednjiTeden(new Date()));
         setNapaka(null);
         setOdpiranje((trenutno) => trenutno + 1);
         oknoRef.current?.showModal();
