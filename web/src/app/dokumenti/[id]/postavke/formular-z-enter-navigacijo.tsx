@@ -4,6 +4,7 @@ import type {
     KeyboardEvent,
     ReactNode,
 } from "react";
+import { useRef } from "react";
 
 type FormularZEnterNavigacijoProps = {
     action: (
@@ -18,6 +19,17 @@ export function FormularZEnterNavigacijo({
     children,
     className,
 }: FormularZEnterNavigacijoProps) {
+    // Ref se spremeni takoj, še preden se gumb onemogoči.
+    const posiljanjeRef = useRef(false);
+
+    async function shraniEnkrat(formData: FormData) {
+        try {
+            await action(formData);
+        } finally {
+            posiljanjeRef.current = false;
+        }
+    }
+
     function obPritiskuTipke(
         dogodek: KeyboardEvent<HTMLFormElement>,
     ) {
@@ -71,6 +83,11 @@ export function FormularZEnterNavigacijo({
                 ].join(","),
             ),
         ).filter((polje) => {
+            // Polj v zaprtem razdelku ni mogoče fokusirati.
+            if (polje.closest("details:not([open])")) {
+                return false;
+            }
+
             if (
                 polje instanceof HTMLInputElement
             ) {
@@ -114,7 +131,15 @@ export function FormularZEnterNavigacijo({
 
     return (
         <form
-            action={action}
+            action={shraniEnkrat}
+            onSubmit={(dogodek) => {
+                if (posiljanjeRef.current) {
+                    dogodek.preventDefault();
+                    return;
+                }
+
+                posiljanjeRef.current = true;
+            }}
             className={className}
             onKeyDown={obPritiskuTipke}
         >

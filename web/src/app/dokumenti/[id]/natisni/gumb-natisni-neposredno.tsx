@@ -1,15 +1,123 @@
 "use client";
 
-import { useState } from "react";
+import { format, parseISO } from "date-fns";
+import { sl } from "date-fns/locale";
+import { useRef, useState } from "react";
+
+import { shraniDatumZaTisk } from "../actions";
+import {
+    KoledarZasedenosti,
+    zasedenostTedna,
+} from "../koledar-zasedenosti";
+import { cetrtekNaslednjiTeden } from "./privzeti-datum";
 
 type GumbNatisniNeposrednoProps = {
     dokumentId: number;
+    trenutniRok: string | null;
+    lahkoDolociDatum: boolean;
+    datumSprejema: string;
+    zasedenost: Record<string, number>;
+    steviloSlikNarocila: number;
 };
 
 export function GumbNatisniNeposredno({
     dokumentId,
+    trenutniRok,
+    lahkoDolociDatum,
+    datumSprejema,
+    zasedenost,
+    steviloSlikNarocila,
 }: GumbNatisniNeposrednoProps) {
     const [tiskanje, setTiskanje] = useState(false);
+    const oknoRef = useRef<HTMLDialogElement>(null);
+    const [datum, setDatum] = useState("");
+    const [shranjevanje, setShranjevanje] = useState(false);
+    const [napaka, setNapaka] = useState<string | null>(null);
+    const [odpiranje, setOdpiranje] = useState(0);
+
+    function obKlikuNatisni() {
+        // Partnerji in zaključeni dokumenti: datuma ne spreminjamo.
+        if (!lahkoDolociDatum) {
+            if (!trenutniRok) {
+                window.alert(
+                    "Tisk ni mogoč, ker rok izdelave ni določen.",
+                );
+                return;
+            }
+
+            setTiskanje(true);
+            return;
+        }
+
+        setDatum(cetrtekNaslednjiTeden(new Date()));
+        setNapaka(null);
+        setOdpiranje((trenutno) => trenutno + 1);
+        oknoRef.current?.showModal();
+    }
+
+    async function potrdiDatum() {
+        if (!datum) {
+            setNapaka("Izberi rok izdelave.");
+            return;
+        }
+
+        const trenutnoStevilo = zasedenostTedna(parseISO(datum), zasedenost);
+        const skupaj = trenutnoStevilo + steviloSlikNarocila;
+        let potrjenoPreseganje = false;
+
+        // Isto opozorilo kot pri koledarju na strani naročila.
+        if (datum !== trenutniRok && skupaj > 80) {
+            potrjenoPreseganje = window.confirm(
+                `Za ta teden je načrtovanih ${trenutnoStevilo} slik. ` +
+                `S tem naročilom jih bo ${skupaj}. ` +
+                "Ali si prepričana, da želiš določiti ta rok?",
+            );
+
+            if (!potrjenoPreseganje) {
+                return;
+            }
+        }
+
+        setShranjevanje(true);
+        setNapaka(null);
+
+        try {
+            if (datum !== trenutniRok) {
+                let rezultat = await shraniDatumZaTisk(
+                    dokumentId,
+                    datum,
+                    potrjenoPreseganje,
+                );
+
+                // Strežnik lahko vidi novejše stanje, kot ga ima odprta stran.
+                if (rezultat.stanje === "presega") {
+                    const potrjeno = window.confirm(
+                        `Za ta datum je načrtovanih ${rezultat.trenutno} slik. ` +
+                        `S tem naročilom jih bo ${rezultat.skupaj}. ` +
+                        "Ali si prepričana, da želiš določiti ta rok?",
+                    );
+
+                    if (!potrjeno) {
+                        return;
+                    }
+
+                    rezultat = await shraniDatumZaTisk(dokumentId, datum, true);
+                }
+
+                if (rezultat.stanje !== "shranjeno") {
+                    setNapaka("Datuma ni bilo mogoče shraniti.");
+                    return;
+                }
+            }
+
+            oknoRef.current?.close();
+            setTiskanje(true);
+        } catch {
+            setNapaka("Datuma ni bilo mogoče shraniti.");
+        } finally {
+            setShranjevanje(false);
+        }
+    }
 
     async function natisniNalozenDokument(okvir: HTMLIFrameElement) {
         const okno = okvir.contentWindow;
@@ -35,11 +143,82 @@ export function GumbNatisniNeposredno({
             <button
                 type="button"
                 className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700"
-                onClick={() => setTiskanje(true)}
+                onClick={obKlikuNatisni}
                 disabled={tiskanje}
             >
                 {tiskanje ? "Pripravljam tisk ..." : "Natisni / Shrani PDF"}
             </button>
+            <dialog
+                ref={oknoRef}
+                aria-labelledby="naslov-datuma-izdelave"
+                className="m-auto max-h-[calc(100vh-2rem)] w-[372px] overflow-y-auto max-w-[calc(100vw-2rem)] rounded-2xl bg-white p-5 text-slate-900 shadow-2xl backdrop:bg-slate-900/40"
+            >
+                <form
+                    onSubmit={(dogodek) => {
+                        dogodek.preventDefault();
+                        void potrdiDatum();
+                    }}
+                >
+                    <h2 id="naslov-datuma-izdelave" className="text-lg font-bold">
+                        Rok izdelave *
+                    </h2>
+
+                    <p className="mt-1 text-sm font-medium text-slate-700">
+                        {datum
+                            ? format(parseISO(datum), "EEEE, d. M. yyyy", { locale: sl })
+                            : "Za tisk izberi datum."}
+                    </p>
+
+                    <div className="mt-2">
+                        <KoledarZasedenosti
+                            key={odpiranje}
+                            izbraniDatum={datum ? parseISO(datum) : undefined}
+                            onSelect={(izbran) =>
+                                setDatum(izbran ? format(izbran, "yyyy-MM-dd") : "")
+                            }
+                            datumSprejema={datumSprejema}
+                            zasedenost={zasedenost}
+                            steviloSlikNarocila={steviloSlikNarocila}
+                        />
+                    </div>
+
+                    {trenutniRok && trenutniRok !== datum && (
+                        <button
+                            type="button"
+                            onClick={() => setDatum(trenutniRok)}
+                            className="mt-2 text-left text-sm text-slate-600 underline"
+                        >
+                            Obdrži shranjeni datum: {format(parseISO(trenutniRok), "d. M. yyyy")}
+                        </button>
+                    )}
+
+                    {napaka && (
+                        <p role="alert" className="mt-3 text-sm text-red-700">
+                            {napaka}
+                        </p>
+                    )}
+
+                    <div className="mt-5 flex justify-end gap-2">
+                        <button
+                            type="button"
+                            onClick={() => oknoRef.current?.close()}
+                            disabled={shranjevanje}
+                            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+                        >
+                            Prekliči
+                        </button>
+
+                        <button
+                            type="submit"
+                            disabled={shranjevanje || !datum}
+                            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                        >
+                            {shranjevanje ? "Shranjujem ..." : "Natisni / Shrani PDF"}
+                        </button>
+                    </div>
+                </form>
+            </dialog>
+
             {tiskanje && (
                 <iframe
                     title="Naročilnica za tisk"

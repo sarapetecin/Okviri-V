@@ -19,8 +19,10 @@ import { GumbIzbrisiPostavko } from "./gumb-izbrisi-postavko";
 
 import NovaPostavkaPage from "./postavke/nova/page";
 
+import { PotrditevPostavke } from "./potrditev-postavke";
 import { UrejanjeStranke } from "./urejanje-stranke";
 
+import { IzbiraSalona } from "./izbira-salona";
 import { KoledarRoka } from "./koledar-roka";
 import { GumbNatisniNeposredno } from "./natisni/gumb-natisni-neposredno";
 
@@ -60,6 +62,9 @@ type DokumentPageProps = {
   searchParams: Promise<{
     napaka?: string;
     urediPostavko?: string;
+    dodano?: string;
+    shranjeno?: string;
+    cas?: string;
   }>;
 };
 
@@ -73,6 +78,9 @@ export default async function DokumentPage({
   if (!Number.isInteger(dokumentId) || dokumentId <= 0) {
     notFound();
   }
+
+  const { dodano, shranjeno, cas } = await searchParams;
+  const potrjenaPostavkaId = Number(dodano ?? shranjeno);
 
   const supabase = await createClient();
 
@@ -201,6 +209,13 @@ export default async function DokumentPage({
       0,
     ) ?? 0;
 
+  // Enak izračun kot v bazi: vsota cen postavk pred popustom.
+  const cenaBrezPopusta =
+    postavke?.reduce(
+      (vsota, postavka) => vsota + postavka.cena_postavke,
+      0,
+    ) ?? 0;
+
   const { data: narocilaZaKoledar } =
     await supabase
       .from("narocilo")
@@ -253,7 +268,7 @@ export default async function DokumentPage({
   return (
     <main className="min-h-screen bg-slate-100">
       <header className="sticky top-0 z-50 border-b border-slate-200 bg-white shadow-sm">
-        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between px-4 py-4 xl:px-6">
+        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between px-4 py-2.5 xl:px-6">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wider text-slate-500">
               Okviri V
@@ -272,7 +287,14 @@ export default async function DokumentPage({
           </div>
 
           <div className="flex items-center gap-3">
-            <GumbNatisniNeposredno dokumentId={dokument.id}></GumbNatisniNeposredno>
+            <GumbNatisniNeposredno
+              dokumentId={dokument.id}
+              trenutniRok={dokument.rok_izdelave}
+              lahkoDolociDatum={!jePartner && !jeDokumentZakljucen}
+              datumSprejema={dokument.datum_sprejema}
+              zasedenost={zasedenost}
+              steviloSlikNarocila={steviloSlikNarocila}
+            />
 
             <Link
               href={
@@ -288,14 +310,14 @@ export default async function DokumentPage({
         </div>
       </header>
 
-      <section className="mx-auto w-full max-w-[1600px] space-y-6 px-4 py-8 xl:px-6">
-        <div className="grid gap-6 lg:grid-cols-3">
-          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="mx-auto w-full max-w-[1600px] space-y-4 px-4 py-4 xl:px-6">
+        <div className="grid gap-4 lg:grid-cols-3">
+          <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
               Dokument
             </h2>
 
-            <dl className="mt-5 space-y-3">
+            <dl className="mt-2 space-y-1">
               <div className="flex justify-between gap-4">
                 <dt className="text-sm text-slate-600">Status</dt>
                 <dd className="text-sm font-medium text-slate-900">
@@ -318,6 +340,7 @@ export default async function DokumentPage({
                 <dd>
                   {!jePartner ? (
                     <KoledarRoka
+                      key={dokument.rok_izdelave ?? "brez-roka"}
                       trenutniRok={dokument.rok_izdelave}
                       datumSprejema={dokument.datum_sprejema}
                       zasedenost={zasedenost}
@@ -337,6 +360,25 @@ export default async function DokumentPage({
                 </dd>
               </div>
 
+              {dokument.vrsta === "narocilo" && (
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="text-sm text-slate-600">Salon prevzema</dt>
+                  <dd className="text-sm font-medium text-slate-900">
+                    {!jePartner ? (
+                      <IzbiraSalona
+                        key={dokument.salon_prevzema}
+                        salonPrevzema={
+                          dokument.salon_prevzema as "ljubljana" | "bevke"
+                        }
+                        action={spremeniSalonPrevzema.bind(null, dokument.id)}
+                      />
+                    ) : (
+                      dokument.salon_prevzema === "bevke" ? "Bevke" : "Ljubljana"
+                    )}
+                  </dd>
+                </div>
+              )}
+
               <div className="flex justify-between gap-4">
                 <dt className="text-sm text-slate-600">Izdal</dt>
                 <dd className="text-sm font-medium text-slate-900">
@@ -346,34 +388,29 @@ export default async function DokumentPage({
             </dl>
           </article>
 
-          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
               Stranka
             </h2>
 
-            <div className="mt-5 space-y-2 text-sm">
+            <div className="mt-2 space-y-0.5 text-sm">
               <p className="font-semibold text-slate-900">
                 {dokument.stranka_naziv}
               </p>
-              <p className="text-slate-600">
-                {dokument.stranka_telefonska_stevilka ?? "Brez telefona"}
-              </p>
-              <p className="text-slate-600">
-                {dokument.stranka_email ?? "Brez e-pošte"}
-              </p>
-              <p className="text-slate-600">
-                {dokument.stranka_hisni_naslov ?? "Brez naslova"}
-              </p>
+              {dokument.stranka_telefonska_stevilka && (
+                <p className="text-slate-600">{dokument.stranka_telefonska_stevilka}</p>
+              )}
+              {dokument.stranka_email && (
+                <p className="text-slate-600">{dokument.stranka_email}</p>
+              )}
+              {dokument.stranka_hisni_naslov && (
+                <p className="text-slate-600">{dokument.stranka_hisni_naslov}</p>
+              )}
             </div>
 
             <UrejanjeStranke
-              key={`${dokument.stranka_naziv}-${dokument.stranka_telefonska_stevilka ?? ""}-${dokument.salon_prevzema}`}
+              key={`${dokument.stranka_naziv}-${dokument.stranka_telefonska_stevilka ?? ""}`}
               stranke={stranke ?? []}
-              salonPrevzema={
-                dokument.salon_prevzema as
-                | "ljubljana"
-                | "bevke"
-              }
               actionIzberi={spremeniStranko.bind(
                 null,
                 dokument.id,
@@ -382,23 +419,27 @@ export default async function DokumentPage({
                 null,
                 dokument.id,
               )}
-              actionSalon={spremeniSalonPrevzema.bind(
-                null,
-                dokument.id,
-              )}
             />
 
           </article>
 
-          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
               Skupaj
             </h2>
 
-            <p className="mt-5 text-3xl font-bold text-slate-900">
+            <p className="mt-2 text-3xl font-bold text-slate-900">
               {oblikujZnesek(dokument.skupni_znesek)}
             </p>
-            <p className="mt-2 text-sm text-slate-600">
+            {dokument.popust > 0 && postavke && (
+              <p className="mt-2 text-sm text-slate-600">
+                Brez popusta:{" "}
+                <span className="font-semibold text-slate-900">
+                  {oblikujZnesek(cenaBrezPopusta)}
+                </span>
+              </p>
+            )}
+            <p className="mt-1 text-sm text-slate-600">
               Popust: {dokument.popust} %
             </p>
             {!jePartner && (
@@ -421,7 +462,7 @@ export default async function DokumentPage({
         {lahkoUrejaPostavke && (
           <section
             id="nova-postavka"
-            className="rounded-2xl border border-slate-200 bg-slate-50 p-5 shadow-sm sm:p-6"
+            className="rounded-2xl border border-slate-200 bg-slate-50 p-3 shadow-sm sm:p-4"
           >
             <NovaPostavkaPage
               params={Promise.resolve({
@@ -436,7 +477,7 @@ export default async function DokumentPage({
         )}
 
         <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col justify-between gap-4 border-b border-slate-200 p-6 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-4 border-b border-slate-200 p-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-xl font-bold text-slate-900">
                 Postavke
@@ -549,7 +590,12 @@ export default async function DokumentPage({
                     return (
                       <tr
                         key={postavka.id}
-                        className="align-top text-slate-900 hover:bg-slate-50"
+                        id={`postavka-${postavka.id}`}
+                        className={
+                          postavka.id === potrjenaPostavkaId
+                            ? "bg-green-100 align-top text-slate-900"
+                            : "align-top text-slate-900 hover:bg-slate-50"
+                        }
                       >
                         <td className="border-b border-r border-slate-200 px-3 py-4 last:border-r-0">
                           {postavka.id}
@@ -688,6 +734,13 @@ export default async function DokumentPage({
           )}
         </section>
       </section>
+      {postavke?.some((postavka) => postavka.id === potrjenaPostavkaId) && (
+        <PotrditevPostavke
+          key={`${potrjenaPostavkaId}-${cas ?? ""}`}
+          postavkaId={potrjenaPostavkaId}
+          dodana={Boolean(dodano)}
+        />
+      )}
     </main >
   );
 }

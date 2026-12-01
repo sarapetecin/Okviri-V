@@ -12,6 +12,8 @@ import {
 import {
   FormularZEnterNavigacijo,
 } from "../formular-z-enter-navigacijo";
+import { ZlozljivRazdelek } from "./zlozljiv-razdelek";
+import { GumbShraniPostavko } from "./gumb-shrani-postavko";
 
 type NovaPostavkaPageProps = {
   params: Promise<{
@@ -21,6 +23,9 @@ type NovaPostavkaPageProps = {
   searchParams: Promise<{
     napaka?: string;
     _vdelano?: string;
+    dodano?: string;
+    shranjeno?: string;
+    cas?: string;
     urediPostavko?: string;
   }>;
 };
@@ -271,7 +276,7 @@ export default async function NovaPostavkaPage({
     },
   );
 
-  const { napaka, _vdelano, urediPostavko: urediPostavkoBesedilo } =
+  const { napaka, _vdelano, urediPostavko: urediPostavkoBesedilo, dodano, shranjeno, cas } =
     await searchParams;
   const vdelano = _vdelano === "da";
   const urejanaPostavkaId = Number(urediPostavkoBesedilo);
@@ -345,6 +350,11 @@ export default async function NovaPostavkaPage({
           delo.dodatno_delo_id === null,
       ) ?? null;
 
+  const steviloDodatnihIzbir =
+    izbranaDodatnaDela.length +
+    (enkratnoDelo ? 1 : 0) +
+    (urejanaPostavka?.postavka_podokvir?.vrsta_podokvirja ? 1 : 0);
+
   const sporociloNapake =
     napaka === "neveljavni-podatki"
       ? "Preveri količino, dimenzije in izbrane materiale."
@@ -357,7 +367,7 @@ export default async function NovaPostavkaPage({
     : ustvariPostavko.bind(null, dokumentId);
 
   const inputClassName =
-    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-slate-700 focus:ring-2 focus:ring-slate-200";
+    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition focus:border-slate-700 focus:ring-2 focus:ring-slate-200";
   return (
     <div className={vdelano ? "" : "min-h-screen bg-slate-100"}>
       {!vdelano && (
@@ -387,16 +397,16 @@ export default async function NovaPostavkaPage({
         className={
           vdelano ? "" : "mx-auto max-w-7xl px-6 py-8"
         }
-      >        <div className={vdelano ? "mb-5" : "mb-7"}>
-          <h2 className="text-2xl font-bold text-slate-900">
+      >
+        <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
+          <h2 className="text-lg font-bold text-slate-900">
             {urejanaPostavka
               ? `Urejanje postavke #${urejanaPostavka.id}`
-              : "Dodajanje celotne postavke"}
+              : "Nova postavka"}
           </h2>
 
-          <p className="mt-2 text-sm text-slate-600">
-            Stranka: {dokument.stranka_naziv}. Osnovne podatke in vse
-            materiale izberi na eni strani.
+          <p className="text-sm text-slate-600">
+            Stranka: {dokument.stranka_naziv}
           </p>
         </div>
 
@@ -421,10 +431,10 @@ export default async function NovaPostavkaPage({
             key={
               urejanaPostavka
                 ? `urejanje-${urejanaPostavka.id}`
-                : "nova-postavka"
+                : `nova-postavka-${dodano ?? ""}-${shranjeno ?? ""}-${cas ?? ""}`
             }
             action={shraniPostavko}
-            className="space-y-6"
+            className="space-y-3"
           >
             {vdelano && (
               <input
@@ -434,24 +444,18 @@ export default async function NovaPostavkaPage({
               />
             )}
 
-            <div className="space-y-6">
-              <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="mb-6">
-                  <p className="text-sm font-semibold uppercase tracking-wider text-slate-500">
-                    1. Osnovni podatki
-                  </p>
+            <div className="space-y-3">
+              <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  1. Osnovni podatki
+                </h3>
 
-                  <h3 className="mt-1 text-xl font-bold text-slate-900">
-                    Slika in dimenzije
-                  </h3>
-                </div>
-
-                <div className="grid gap-5 lg:grid-cols-2">
-                  <div className="grid gap-5 sm:grid-cols-3 lg:col-span-2">
+                <div className="grid gap-3 lg:grid-cols-12">
+                  <div className="grid grid-cols-3 gap-3 lg:col-span-5">
                     <div>
                       <label
                         htmlFor="dolzina"
-                        className="mb-2 block text-sm font-medium text-slate-700"
+                        className="mb-1 block text-sm font-medium text-slate-700"
                       >
                         Dolžina (cm) *
                       </label>
@@ -472,7 +476,7 @@ export default async function NovaPostavkaPage({
                     <div>
                       <label
                         htmlFor="sirina"
-                        className="mb-2 block text-sm font-medium text-slate-700"
+                        className="mb-1 block text-sm font-medium text-slate-700"
                       >
                         Širina (cm) *
                       </label>
@@ -493,7 +497,7 @@ export default async function NovaPostavkaPage({
                     <div>
                       <label
                         htmlFor="kolicina"
-                        className="mb-2 block text-sm font-medium text-slate-700"
+                        className="mb-1 block text-sm font-medium text-slate-700"
                       >
                         Količina *
                       </label>
@@ -512,10 +516,10 @@ export default async function NovaPostavkaPage({
                     </div>
                   </div>
 
-                  <div className="lg:col-span-2">
+                  <div className="lg:col-span-3">
                     <label
                       htmlFor="opisSlike"
-                      className="mb-2 block text-sm font-medium text-slate-700"
+                      className="mb-1 block text-sm font-medium text-slate-700"
                     >
                       Opis slike
                     </label>
@@ -530,10 +534,10 @@ export default async function NovaPostavkaPage({
                     />
                   </div>
 
-                  <div className="lg:col-span-2">
+                  <div className="lg:col-span-4">
                     <label
                       htmlFor="opombe"
-                      className="mb-2 block text-sm font-medium text-slate-700"
+                      className="mb-1 block text-sm font-medium text-slate-700"
                     >
                       Opombe
                     </label>
@@ -541,7 +545,7 @@ export default async function NovaPostavkaPage({
                     <textarea
                       id="opombe"
                       name="opombe"
-                      rows={3}
+                      rows={1}
                       placeholder="Navodila za izdelavo"
                       defaultValue={urejanaPostavka?.opombe ?? ""}
                       className={inputClassName}
@@ -550,21 +554,10 @@ export default async function NovaPostavkaPage({
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="mb-4">
-                  <p className="text-sm font-semibold uppercase tracking-wider text-slate-500">
-                    2. Materiali
-                  </p>
-
-                  <h3 className="mt-1 text-xl font-bold text-slate-900">
-                    Okvir, paspartu in steklo
-                  </h3>
-
-                  <p className="mt-2 text-sm text-slate-600">
-                    Dodatni okvir ali paspartu se odpre pod
-                    prvim izborom.
-                  </p>
-                </div>
+              <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  2. Materiali
+                </h3>
 
                 <IzbiraMaterialov
                   key={`materiali-${urejanaPostavka?.id ?? "nova"}`}
@@ -579,24 +572,35 @@ export default async function NovaPostavkaPage({
                 />
               </section>
 
-              <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="mb-6">
-                  <p className="text-sm font-semibold uppercase tracking-wider text-slate-500">
-                    3. Podokvir in dodatna dela
-                  </p>
-
-                  <h3 className="mt-1 text-xl font-bold text-slate-900">
-                    Dodatne možnosti
-                  </h3>
-                </div>
-
+              <ZlozljivRazdelek
+                privzetoOdprt={steviloDodatnihIzbir > 0}
+                privzetoSteviloIzbir={steviloDodatnihIzbir}
+              >
                 <fieldset>
-                  <legend className="mb-3 text-sm font-semibold text-slate-900">
+                  <legend className="mb-2 text-sm font-semibold text-slate-900">
                     Izberi podokvir
                   </legend>
 
-                  <div className="grid gap-3 md:grid-cols-3">
-                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="grid gap-3 md:grid-cols-4">
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                      <input
+                        name="vrstaPodokvirja"
+                        type="radio"
+                        value=""
+                        defaultChecked={
+                          !urejanaPostavka
+                            ?.postavka_podokvir
+                            ?.vrsta_podokvirja
+                        }
+                        className="mt-0.5 h-4 w-4 border-slate-300"
+                      />
+
+                      <span className="block text-sm font-semibold text-slate-900">
+                        Brez podokvirja
+                      </span>
+                    </label>
+
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
                       <input
                         name="vrstaPodokvirja"
                         type="radio"
@@ -614,13 +618,13 @@ export default async function NovaPostavkaPage({
                           Navadni podokvir
                         </span>
 
-                        <span className="mt-1 block text-sm text-slate-600">
+                        <span className="block text-sm text-slate-600">
                           8,00 €/m
                         </span>
                       </span>
                     </label>
 
-                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
                       <input
                         name="vrstaPodokvirja"
                         type="radio"
@@ -638,13 +642,13 @@ export default async function NovaPostavkaPage({
                           Podokvir po naročilu
                         </span>
 
-                        <span className="mt-1 block text-sm text-slate-600">
+                        <span className="block text-sm text-slate-600">
                           16,00 €/m
                         </span>
                       </span>
                     </label>
 
-                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
                       <input
                         name="vrstaPodokvirja"
                         type="radio"
@@ -662,7 +666,7 @@ export default async function NovaPostavkaPage({
                           Standardni podokvir
                         </span>
 
-                        <span className="mt-1 block text-sm text-slate-600">
+                        <span className="block text-sm text-slate-600">
                           15,00 €/m
                         </span>
                       </span>
@@ -671,7 +675,7 @@ export default async function NovaPostavkaPage({
                 </fieldset>
 
                 {napenjanjeSlike && (
-                  <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
                     <input
                       name="dodatnoDeloId"
                       type="checkbox"
@@ -689,7 +693,7 @@ export default async function NovaPostavkaPage({
                         {napenjanjeSlike.naziv}
                       </span>
 
-                      <span className="mt-1 block text-sm text-slate-600">
+                      <span className="block text-sm text-slate-600">
                         {napenjanjeSlike.cena_na_m2 !== null
                           ? `${oblikujCeno(
                             napenjanjeSlike.cena_na_m2,
@@ -700,7 +704,7 @@ export default async function NovaPostavkaPage({
                   </label>
                 )}
 
-                <div className="mt-5">
+                <div className="mt-3">
                   {moznostiDodatnihDel.length === 0 ? (
                     <p className="text-sm text-slate-500">
                       Dodatna dela niso na voljo.
@@ -714,34 +718,25 @@ export default async function NovaPostavkaPage({
                     />
                   )}
                 </div>
-              </section>
+              </ZlozljivRazdelek>
             </div>
 
-            <button
-              type="submit"
-              className="mt-6 w-full rounded-lg bg-slate-900 px-5 py-3 font-semibold text-white transition hover:bg-slate-700"
-            >
-              {urejanaPostavka
-                ? "Shrani spremembe"
-                : "Shrani celotno postavko"}
-            </button>
+            <div className="flex gap-3">
+              <GumbShraniPostavko urejanje={Boolean(urejanaPostavka)} />
 
-            {vdelano && urejanaPostavka && (
-              <Link
-                href={`/dokumenti/${dokument.id}#nova-postavka`}
-                className="mt-3 block w-full rounded-lg border border-slate-300 bg-white px-5 py-3 text-center font-medium text-slate-700 transition hover:bg-slate-50"
-              >
-                Prekliči urejanje
-              </Link>
-            )}
-            {!vdelano && (
-              <Link
-                href={`/dokumenti/${dokument.id}`}
-                className="mt-3 block w-full rounded-lg border border-slate-300 bg-white px-5 py-3 text-center font-medium text-slate-700 transition hover:bg-slate-50"
-              >
-                Prekliči
-              </Link>
-            )}
+              {(!vdelano || urejanaPostavka) && (
+                <Link
+                  href={
+                    vdelano
+                      ? `/dokumenti/${dokument.id}#nova-postavka`
+                      : `/dokumenti/${dokument.id}`
+                  }
+                  className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-center font-medium text-slate-700 transition hover:bg-slate-50"
+                >
+                  {vdelano ? "Prekliči urejanje" : "Prekliči"}
+                </Link>
+              )}
+            </div>
           </FormularZEnterNavigacijo>
         )}
       </section>

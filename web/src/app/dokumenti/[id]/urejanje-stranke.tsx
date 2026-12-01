@@ -12,17 +12,11 @@ type Stranka = {
 
 type UrejanjeStrankeProps = {
     stranke: Stranka[];
-    salonPrevzema: "ljubljana" | "bevke";
-
     actionIzberi: (
         formData: FormData,
     ) => void | Promise<void>;
 
     actionUstvari: (
-        formData: FormData,
-    ) => void | Promise<void>;
-
-    actionSalon: (
         formData: FormData,
     ) => void | Promise<void>;
 };
@@ -205,10 +199,8 @@ function IzbiraStranke({
 
 export function UrejanjeStranke({
     stranke,
-    salonPrevzema,
     actionIzberi,
     actionUstvari,
-    actionSalon,
 }: UrejanjeStrankeProps) {
     const [prikaziUstvarjanje, setPrikaziUstvarjanje] =
         useState(false);
@@ -220,38 +212,9 @@ export function UrejanjeStranke({
     ] = useState(false);
 
     return (
-        <div className="mt-5 border-t border-slate-200 pt-4">
+        <div className="mt-3 border-t border-slate-200 pt-3">
             {!prikaziUstvarjanje ? (
                 <>
-                    <form
-                        action={actionSalon}
-                        className="mb-4 border-b border-slate-200 pb-4"
-                    >
-                        <label
-                            htmlFor="salonPrevzema"
-                            className="mb-1 block text-sm font-medium text-slate-700"
-                        >
-                            Salon prevzema
-                        </label>
-
-                        <select
-                            id="salonPrevzema"
-                            name="salonPrevzema"
-                            defaultValue={salonPrevzema}
-                            onChange={(dogodek) => {
-                                dogodek.currentTarget.form?.requestSubmit();
-                            }}
-                            className={inputClassName}
-                        >
-                            <option value="ljubljana">
-                                Ljubljana
-                            </option>
-
-                            <option value="bevke">
-                                Bevke
-                            </option>
-                        </select>
-                    </form>
                     <form action={actionIzberi}>
                         <IzbiraStranke stranke={stranke} />
                     </form>

@@ -1107,6 +1107,57 @@ export async function spremeniSalonPrevzema(
     redirect(`/dokumenti/${dokumentId}`);
 }
 
+async function izracunajZasedenost(
+    supabase: Awaited<ReturnType<typeof createClient>>,
+    dokumentId: number,
+    rokIzdelave: string,
+) {
+    const { data: trenutnePostavke } =
+        await supabase
+            .from("narocilo_postavka")
+            .select("kolicina")
+            .eq("narocilo_id", dokumentId);
+
+    const steviloSlikNarocila =
+        trenutnePostavke?.reduce(
+            (vsota, postavka) =>
+                vsota + postavka.kolicina,
+            0,
+        ) ?? 0;
+
+    const { data: drugaNarocila } =
+        await supabase
+            .from("narocilo")
+            .select(`
+        id,
+        narocilo_postavka (
+          kolicina
+        )
+      `)
+            .eq("rok_izdelave", rokIzdelave)
+            .neq("status", "preklicano")
+            .neq("id", dokumentId);
+
+    const trenutnaZasedenost =
+        drugaNarocila?.reduce(
+            (vsotaNarocil, narocilo) =>
+                vsotaNarocil +
+                narocilo.narocilo_postavka.reduce(
+                    (vsotaPostavk, postavka) =>
+                        vsotaPostavk +
+                        postavka.kolicina,
+                    0,
+                ),
+            0,
+        ) ?? 0;
+
+    return {
+        trenutnaZasedenost,
+        skupnoPoShranitvi:
+            trenutnaZasedenost + steviloSlikNarocila,
+    };
+}
+
 const spremeniRokIzdelaveSchema = z.object({
     dokumentId: z.number().int().positive(),
 
@@ -1141,51 +1192,11 @@ export async function spremeniRokIzdelave(
     const supabase =
         await preveriPravicoZaStranko(dokumentId);
 
-    const { data: trenutnePostavke } =
-        await supabase
-            .from("narocilo_postavka")
-            .select("kolicina")
-            .eq("narocilo_id", dokumentId);
-
-    const steviloSlikNarocila =
-        trenutnePostavke?.reduce(
-            (vsota, postavka) =>
-                vsota + postavka.kolicina,
-            0,
-        ) ?? 0;
-
-    const { data: drugaNarocila } =
-        await supabase
-            .from("narocilo")
-            .select(`
-        id,
-        narocilo_postavka (
-          kolicina
-        )
-      `)
-            .eq(
-                "rok_izdelave",
-                rezultat.data.rokIzdelave,
-            )
-            .neq("status", "preklicano")
-            .neq("id", dokumentId);
-
-    const trenutnaZasedenost =
-        drugaNarocila?.reduce(
-            (vsotaNarocil, narocilo) =>
-                vsotaNarocil +
-                narocilo.narocilo_postavka.reduce(
-                    (vsotaPostavk, postavka) =>
-                        vsotaPostavk +
-                        postavka.kolicina,
-                    0,
-                ),
-            0,
-        ) ?? 0;
-
-    const skupnoPoShranitvi =
-        trenutnaZasedenost +
-        steviloSlikNarocila;
+    const { skupnoPoShranitvi } = await izracunajZasedenost(
+        supabase,
+        dokumentId,
+        rezultat.data.rokIzdelave,
+    );
 
     if (
         skupnoPoShranitvi > 80 &&
@@ -1220,4 +1231,55 @@ export async function spremeniRokIzdelave(
     revalidatePath(
         `/dokumenti/${dokumentId}/natisni`,
     );
+}
+
+export type RezultatDatumaZaTisk =
+    | { stanje: "shranjeno" }
+    | { stanje: "presega"; trenutno: number; skupaj: number }
+    | { stanje: "napaka" };
+
+/* Za okno pred tiskom: vrne rezultat namesto preusmeritve. */
+export async function shraniDatumZaTisk(
+    dokumentId: number,
+    datum: string,
+    potrdiPreseganje: boolean,
+): Promise<RezultatDatumaZaTisk> {
+    const rezultat = spremeniRokIzdelaveSchema.safeParse({
+        dokumentId,
+        rokIzdelave: datum,
+        potrdiPreseganje,
+    });
+
+    if (!rezultat.success) {
+        return { stanje: "napaka" };
+    }
+
+    const supabase = await preveriPravicoZaStranko(dokumentId);
+
+    const { trenutnaZasedenost, skupnoPoShranitvi } =
+        await izracunajZasedenost(supabase, dokumentId, datum);
+
+    if (skupnoPoShranitvi > 80 && !potrdiPreseganje) {
+        return {
+            stanje: "presega",
+            trenutno: trenutnaZasedenost,
+            skupaj: skupnoPoShranitvi,
+        };
+    }
+
+    const { error } = await supabase
+        .from("narocilo")
+        .update({ rok_izdelave: datum })
+        .eq("id", dokumentId);
+
+    if (error) {
+        console.error("Napaka pri shranjevanju datuma pred tiskom:", error);
+        return { stanje: "napaka" };
+    }
+
+    revalidatePath("/dokumenti");
+    revalidatePath(`/dokumenti/${dokumentId}`);
+    revalidatePath(`/dokumenti/${dokumentId}/natisni`);
+
+    return { stanje: "shranjeno" };
 }

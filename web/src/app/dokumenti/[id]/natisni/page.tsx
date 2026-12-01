@@ -137,6 +137,12 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
     const prikaziOpombe = vsePostavke.some(
         (postavka) => Boolean(postavka.opombe?.trim()) || postavka.postavka_dodatno_delo.length > 0,
     );
+    // Brez roka izdelave tisk ni dovoljen.
+    const imaRok = Boolean(dokument.rok_izdelave);
+    const cenaBrezPopusta = vsePostavke.reduce(
+        (vsota, postavka) => vsota + postavka.cena_postavke,
+        0,
+    );
     const nazivDokumenta =
         dokument.vrsta === "ponudba" ? "PONUDBA" : "NAROČILO";
     return (
@@ -164,15 +170,18 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                 >
                     Nazaj na dokument
                 </Link>
-                <GumbNatisni />
+                <GumbNatisni onemogocen={!imaRok} />
             </div>
-            <article className="mx-auto box-border min-h-[148mm] w-[210mm] bg-white p-[6mm] text-[10px] leading-[1.25] text-slate-800 shadow-lg print:min-h-0 print:w-auto print:p-0 print:shadow-none">
-                <header className="grid grid-cols-[48px_1fr_1fr] gap-x-1">
-                    <div className="row-span-2 flex items-center justify-center p-2">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full text-center text-[8px] font-semibold tracking-[0.18em] text-slate-600">
-                            OKVIRI V
-                        </div>
-                    </div>
+            {!imaRok && (
+                <p
+                    role="alert"
+                    className="mx-auto mb-4 max-w-[210mm] rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
+                    Pred tiskom določi rok izdelave.
+                </p>
+            )}
+            <article className={`mx-auto box-border min-h-[148mm] w-[210mm] bg-white p-[6mm] text-[10px] leading-[1.25] text-slate-800 shadow-lg print:min-h-0 print:w-auto print:p-0 print:shadow-none ${imaRok ? "" : "print:hidden"}`}>
+                <header className="grid grid-cols-2 gap-x-1">
                     <div className="px-1 py-1 text-[11px]">
                         OKVIRI V OPREMA LIKOVNIH DEL D.O.O.
                     </div>
@@ -180,8 +189,10 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                         Dolenjska cesta 164 / SI - 1000 Ljubljana
                     </div>
                     <div className="px-1 py-1">
-                        Odprto: pon. – čet. od 9–13 in od 15–18 ure. Petki, sobote,
-                        nedelje in prazniki <strong>zaprto.</strong>
+                        <p>Odprto: ponedeljek - četrtek 9.00 do 13.00 in 15.00-18.00.</p>
+                        <p>
+                            Petki po dogovoru. Sobote, nedelje in prazniki <strong>zaprto.</strong>
+                        </p>
                     </div>
                     <div className="px-1 py-1 text-right">
                         01 427 1 420 / 031 361 043 / okviri@siol.net / www.okviri.net
@@ -248,6 +259,17 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                                 {steviloKosov}
                             </p>
                         </div>
+
+                        {dokument.popust > 0 && !napakaPostavk && (
+                            <div className="flex items-baseline gap-8">
+                                <p className="text-xs text-slate-600">
+                                    Brez popusta
+                                </p>
+                                <p className="whitespace-nowrap text-xs font-medium">
+                                    {oblikujZnesek(cenaBrezPopusta)}
+                                </p>
+                            </div>
+                        )}
 
                         {dokument.popust > 0 && (
                             <div className="flex items-baseline gap-8">
@@ -453,17 +475,9 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                             Spremljajte nas tudi na FB, IG in LinkedIn.
                         </p>
                     </div>
-                    <div className="mt-1 grid grid-cols-[1fr_0.8fr_1fr]">
-                        <div className="px-1 py-1">
-                            <p>Podpis izvajalca: ____________________</p>
-                            <p className="mt-1">Stregel/-la vas je {dokument.izdal_ime}.</p>
-                        </div>
-                        <div className="flex items-end justify-center px-1 py-1 font-bold text-slate-400">
-                        </div>
-                        <div className="flex items-start justify-end px-1 py-1">
-                            ____________________: Podpis naročnika
-                        </div>
-                    </div>
+                    <p className="mt-1 px-1 py-1">
+                        Vaše naročilo je pripravil/a {dokument.izdal_ime}.
+                    </p>
                 </footer>
             </article>
         </main>

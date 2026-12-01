@@ -1,0 +1,18 @@
+diff --git a/web/src/app/dokumenti/[id]/natisni/page.tsx b/web/src/app/dokumenti/[id]/natisni/page.tsx
+index d96a4f2..b8d26dc 100644
+--- a/web/src/app/dokumenti/[id]/natisni/page.tsx
++++ b/web/src/app/dokumenti/[id]/natisni/page.tsx
+@@ -181,12 +181,7 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
+                 </p>
+             )}
+             <article className={`mx-auto box-border min-h-[148mm] w-[210mm] bg-white p-[6mm] text-[10px] leading-[1.25] text-slate-800 shadow-lg print:min-h-0 print:w-auto print:p-0 print:shadow-none ${imaRok ? "" : "print:hidden"}`}>
+-                <header className="grid grid-cols-[48px_1fr_1fr] gap-x-1">
+-                    <div className="row-span-2 flex items-center justify-center p-2">
+-                        <div className="flex h-9 w-9 items-center justify-center rounded-full text-center text-[8px] font-semibold tracking-[0.18em] text-slate-600">
+-                            OKVIRI V
+-                        </div>
+-                    </div>
++                <header className="grid grid-cols-2 gap-x-1">
+                     <div className="px-1 py-1 text-[11px]">
+                         OKVIRI V OPREMA LIKOVNIH DEL D.O.O.
+                     </div>

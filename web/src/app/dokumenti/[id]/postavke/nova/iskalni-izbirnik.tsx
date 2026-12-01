@@ -122,7 +122,7 @@ export function IskalniIzbirnik({
 
     return (
         <div className="relative">
-            <label className="mb-2 block text-sm font-medium text-slate-700">
+            <label className="mb-1 block text-sm font-medium text-slate-700">
                 {label}
                 {required ? " *" : ""}
             </label>
@@ -140,7 +140,7 @@ export function IskalniIzbirnik({
                     value={iskanje}
                     placeholder={placeholder}
                     autoComplete="off"
-                    className="min-w-0 flex-1 rounded-l-lg px-3 py-2.5 text-slate-900 outline-none"
+                    className="min-w-0 flex-1 rounded-l-lg px-3 py-2 text-slate-900 outline-none"
                     onFocus={() => setOdprto(true)}
                     onBlur={() => {
                         window.setTimeout(() => setOdprto(false), 150);
@@ -221,7 +221,7 @@ export function IzbiraDodatnihDel({
     ] = useState(privzetoEnkratnoDelo !== null,);
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-3">
             <div className="grid gap-4 lg:grid-cols-2">
                 {Array.from(
                     { length: steviloDel },
@@ -482,9 +482,9 @@ export function IzbiraMaterialov({
         );
 
     return (
-        <div ref={vsebnikRef} className="grid items-start gap-6 lg:grid-cols-3">
+        <div ref={vsebnikRef} className="grid items-start gap-4 lg:grid-cols-3">
             {/* OKVIRJI */}
-            <div className="space-y-4">
+            <div className="space-y-3">
                 {Array.from(
                     { length: steviloOkvirjev },
                     (_, indeks) => (
@@ -546,10 +546,10 @@ export function IzbiraMaterialov({
                     izbranPaspartu &&
                         mereSoVnesene &&
                         !paspartuJePrimeren
-                        ? "space-y-4 rounded-xl border-2 border-red-300 bg-red-50 p-3"
+                        ? "space-y-3 rounded-xl border-2 border-red-300 bg-red-50 p-3"
                         : izbranPaspartu && paspartuJePrimeren
-                            ? "space-y-4 rounded-xl border border-green-300 bg-green-50 p-3"
-                            : "space-y-4"
+                            ? "space-y-3 rounded-xl border border-green-300 bg-green-50 p-3"
+                            : "space-y-3"
                 }
             >
                 {izbranPaspartu && mereSoVnesene && (
@@ -701,7 +701,7 @@ export function IzbiraMaterialov({
             </div>
 
             {/* STEKLO IN POSTAVITEV */}
-            <div className="space-y-4">
+            <div className="space-y-3">
                 <IskalniIzbirnik
                     name="stekloId"
                     label="Steklo"

@@ -348,8 +348,15 @@ export async function ustvariPostavko(
       napakaPostavitve,
     );
 
+    await supabase.rpc(
+      "izbrisi_celotno_postavko",
+      {
+        p_postavka_id: novaPostavkaId,
+      },
+    );
+
     redirect(
-      `/dokumenti/${dokumentId}/postavke/nova?napaka=shranjevanje-postavitve`,
+      `/dokumenti/${dokumentId}/postavke/nova?napaka=shranjevanje`,
     );
   }
 
@@ -446,8 +453,15 @@ export async function ustvariPostavko(
         napakaEnkratnegaDela,
       );
 
+      await supabase.rpc(
+        "izbrisi_celotno_postavko",
+        {
+          p_postavka_id: novaPostavkaId,
+        },
+      );
+
       redirect(
-        `/dokumenti/${dokumentId}/postavke/nova?napaka=enkratno-delo`,
+        `/dokumenti/${dokumentId}/postavke/nova?napaka=shranjevanje`,
       );
     }
 
@@ -465,8 +479,15 @@ export async function ustvariPostavko(
         napakaCenePostavke,
       );
 
+      await supabase.rpc(
+        "izbrisi_celotno_postavko",
+        {
+          p_postavka_id: novaPostavkaId,
+        },
+      );
+
       redirect(
-        `/dokumenti/${dokumentId}/postavke/nova?napaka=izracun-cene`,
+        `/dokumenti/${dokumentId}/postavke/nova?napaka=shranjevanje`,
       );
     }
 
@@ -491,5 +512,5 @@ export async function ustvariPostavko(
     `/dokumenti/${dokumentId}/natisni`,
   );
 
-  redirect(`/dokumenti/${dokumentId}`);
+  redirect(`/dokumenti/${dokumentId}?dodano=${novaPostavkaId}`);
 }

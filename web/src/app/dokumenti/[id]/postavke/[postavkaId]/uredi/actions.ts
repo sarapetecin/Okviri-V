@@ -165,8 +165,7 @@ export async function urediPostavko(
                 : "vrezan",
         ],
         stekloId: preberiId(formData.get("stekloId")),
-        vrstaPodokvirja:
-            formData.get("vrstaPodokvirja"),
+        vrstaPodokvirja,
 
         dodajPodokvir:
             vrstaPodokvirja !== null,
@@ -444,5 +443,7 @@ export async function urediPostavko(
     revalidatePath(`/dokumenti/${dokumentId}/natisni`);
     revalidatePath("/dokumenti");
 
-    redirect(`/dokumenti/${dokumentId}`);
+    redirect(
+        `/dokumenti/${dokumentId}?shranjeno=${postavka.id}&cas=${Date.now()}`,
+    );
 }
