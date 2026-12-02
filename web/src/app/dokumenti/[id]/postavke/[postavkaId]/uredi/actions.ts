@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 const urejenaPostavkaSchema = z.object({
     dokumentId: z.number().int().positive(),
     postavkaId: z.number().int().positive(),
-    kolicina: z.number().int().min(1).max(100),
+    kolicina: z.number().int().min(1),
     dolzina: z.number().positive().max(10000),
     sirina: z.number().positive().max(10000),
     opisSlike: z.string().trim().nullable(),

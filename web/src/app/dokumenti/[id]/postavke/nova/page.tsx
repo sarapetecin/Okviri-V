@@ -507,7 +507,6 @@ export default async function NovaPostavkaPage({
                         name="kolicina"
                         type="number"
                         min="1"
-                        max="100"
                         step="1"
                         defaultValue={urejanaPostavka?.kolicina ?? 1}
                         required
