@@ -102,7 +102,7 @@ export default async function DokumentPage({
   const { data: dokument, error: napakaDokumenta } = await supabase
     .from("narocilo")
     .select(
-      "id, datum_sprejema, rok_izdelave, stranka_naziv, stranka_telefonska_stevilka, stranka_email, stranka_hisni_naslov, vrsta, status, popust, placano, salon_prevzema, skupni_znesek, izdal_ime",
+      "id, datum_sprejema, rok_izdelave, stranka_id, stranka_naziv, stranka_telefonska_stevilka, stranka_email, stranka_hisni_naslov, vrsta, status, popust, placano, salon_prevzema, skupni_znesek, izdal_ime",
     )
     .eq("id", dokumentId)
     .maybeSingle();
@@ -295,6 +295,7 @@ export default async function DokumentPage({
               datumSprejema={dokument.datum_sprejema}
               zasedenost={zasedenost}
               steviloSlikNarocila={steviloSlikNarocila}
+              imaStranko={dokument.stranka_id !== null}
             />
 
             <Link

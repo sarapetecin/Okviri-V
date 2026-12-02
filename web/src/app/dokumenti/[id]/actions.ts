@@ -1038,6 +1038,20 @@ export async function shraniStranko(
     await ustvariNovoStranko(dokumentId, formData);
 }
 
+/* Za gumb za tisk: shrani vpisano stranko in vrne rezultat namesto preusmeritve. */
+export async function shraniStrankoPredTiskom(
+    dokumentId: number,
+    formData: FormData,
+): Promise<boolean> {
+    try {
+        await shraniStranko(dokumentId, formData);
+        return true;
+    } catch (napaka) {
+        console.error("Napaka pri shranjevanju stranke pred tiskom:", napaka);
+        return false;
+    }
+}
+
 const spremeniSalonSchema = z.object({
     dokumentId: z.number().int().positive(),
     salonPrevzema: z.enum([

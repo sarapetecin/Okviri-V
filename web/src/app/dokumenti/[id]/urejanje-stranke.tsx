@@ -31,6 +31,9 @@ const inputClassName =
 
 const NAJVEC_ZADETKOV = 8;
 
+// Gumb za tisk poišče ta obrazec, da pred tiskom shrani vpisano stranko.
+export const ID_OBRAZCA_STRANKE = "obrazec-stranke";
+
 function samoStevke(vrednost: string | null | undefined) {
     return (vrednost ?? "").replace(/\D/g, "");
 }
@@ -540,6 +543,7 @@ export function UrejanjeStranke({
 }: UrejanjeStrankeProps) {
     return (
         <form
+            id={ID_OBRAZCA_STRANKE}
             action={action}
             className="mt-3 border-t border-slate-200 pt-3"
         >

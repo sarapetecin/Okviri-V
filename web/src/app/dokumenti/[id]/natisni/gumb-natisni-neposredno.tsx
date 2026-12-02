@@ -4,11 +4,12 @@ import { format, parseISO } from "date-fns";
 import { sl } from "date-fns/locale";
 import { useRef, useState } from "react";
 
-import { shraniDatumZaTisk } from "../actions";
+import { shraniDatumZaTisk, shraniStrankoPredTiskom } from "../actions";
 import {
     KoledarZasedenosti,
     zasedenostTedna,
 } from "../koledar-zasedenosti";
+import { ID_OBRAZCA_STRANKE } from "../urejanje-stranke";
 import { cetrtekNaslednjiTeden } from "./privzeti-datum";
 
 type GumbNatisniNeposrednoProps = {
@@ -18,6 +19,7 @@ type GumbNatisniNeposrednoProps = {
     datumSprejema: string;
     zasedenost: Record<string, number>;
     steviloSlikNarocila: number;
+    imaStranko: boolean;
 };
 
 export function GumbNatisniNeposredno({
@@ -27,6 +29,7 @@ export function GumbNatisniNeposredno({
     datumSprejema,
     zasedenost,
     steviloSlikNarocila,
+    imaStranko,
 }: GumbNatisniNeposrednoProps) {
     const [tiskanje, setTiskanje] = useState(false);
     const oknoRef = useRef<HTMLDialogElement>(null);
@@ -34,8 +37,72 @@ export function GumbNatisniNeposredno({
     const [shranjevanje, setShranjevanje] = useState(false);
     const [napaka, setNapaka] = useState<string | null>(null);
     const [odpiranje, setOdpiranje] = useState(0);
+    const [shranjevanjeStranke, setShranjevanjeStranke] = useState(false);
 
-    function obKlikuNatisni() {
+    /* Pred tiskom shrani stranko, ki je vpisana v obrazec, a še ni shranjena.
+       Vrne false, če tisk ne sme nadaljevati. */
+    async function pripraviStranko(): Promise<boolean> {
+        const obrazec = document.getElementById(ID_OBRAZCA_STRANKE);
+
+        // Obrazca ni (npr. partner): stranke ne urejamo.
+        if (!(obrazec instanceof HTMLFormElement)) {
+            return true;
+        }
+
+        const podatki = new FormData(obrazec);
+        const imaVnos = ["strankaId", "naziv", "telefonskaStevilka"].some(
+            (polje) => String(podatki.get(polje) ?? "").trim() !== "",
+        );
+
+        if (!imaVnos) {
+            if (imaStranko) {
+                return true;
+            }
+
+            const brezStranke = window.confirm(
+                "Naročilo nima izbrane stranke. " +
+                "Ali želiš naročilo vseeno natisniti brez stranke?",
+            );
+
+            if (!brezStranke) {
+                obrazec.querySelector<HTMLInputElement>("[name=naziv]")?.focus();
+            }
+
+            return brezStranke;
+        }
+
+        // Vpis je začet, a ni popoln (npr. ime brez telefona).
+        if (!obrazec.reportValidity()) {
+            return false;
+        }
+
+        setShranjevanjeStranke(true);
+
+        try {
+            const shranjeno = await shraniStrankoPredTiskom(dokumentId, podatki);
+
+            if (!shranjeno) {
+                window.alert(
+                    "Stranke ni bilo mogoče shraniti. Preveri podatke stranke.",
+                );
+            }
+
+            return shranjeno;
+        } catch {
+            window.alert(
+                "Stranke ni bilo mogoče shraniti. Preveri podatke stranke.",
+            );
+            return false;
+        } finally {
+            setShranjevanjeStranke(false);
+        }
+    }
+
+    async function obKlikuNatisni() {
+        if (!(await pripraviStranko())) {
+            return;
+        }
+
         // Partnerji in zaključeni dokumenti: datuma ne spreminjamo.
         if (!lahkoDolociDatum) {
             if (!trenutniRok) {
@@ -144,10 +211,14 @@ export function GumbNatisniNeposredno({
             <button
                 type="button"
                 className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700"
-                onClick={obKlikuNatisni}
-                disabled={tiskanje}
+                onClick={() => void obKlikuNatisni()}
+                disabled={tiskanje || shranjevanjeStranke}
             >
-                {tiskanje ? "Pripravljam tisk ..." : "Natisni / Shrani PDF"}
+                {shranjevanjeStranke
+                    ? "Shranjujem stranko ..."
+                    : tiskanje
+                        ? "Pripravljam tisk ..."
+                        : "Natisni / Shrani PDF"}
             </button>
             <dialog
                 ref={oknoRef}
