@@ -856,39 +856,10 @@ async function nastaviStrankoNaDokument(
     }
 }
 
-const izbiraStrankeSchema = z.object({
-    dokumentId: z.number().int().positive(),
-    strankaIzbira: z.string().trim().min(1),
-});
-
-export async function spremeniStranko(
+async function izberiObstojecoStranko(
     dokumentId: number,
-    formData: FormData,
+    strankaId: number,
 ) {
-    const rezultat = izbiraStrankeSchema.safeParse({
-        dokumentId,
-        strankaIzbira: formData.get("strankaIzbira"),
-    });
-
-    if (!rezultat.success) {
-        redirect(
-            `/dokumenti/${dokumentId}?napaka=neveljavna-stranka`,
-        );
-    }
-
-    const najdenId =
-        rezultat.data.strankaIzbira.match(/^(\d+)\s*\|/);
-
-    const strankaId = najdenId
-        ? Number(najdenId[1])
-        : Number.NaN;
-
-    if (!Number.isInteger(strankaId) || strankaId <= 0) {
-        redirect(
-            `/dokumenti/${dokumentId}?napaka=izberi-stranko-iz-seznama`,
-        );
-    }
-
     const supabase =
         await preveriPravicoZaStranko(dokumentId);
 
@@ -974,7 +945,7 @@ const novaStrankaNarocilaSchema = z
         }
     });
 
-export async function ustvariInNastaviStranko(
+async function ustvariNovoStranko(
     dokumentId: number,
     formData: FormData,
 ) {
@@ -1049,6 +1020,24 @@ export async function ustvariInNastaviStranko(
     revalidatePath("/dokumenti");
     revalidatePath(`/dokumenti/${dokumentId}`);
 }
+// En obrazec za stranko: če je izbrana obstoječa stranka (strankaId),
+// jo nastavimo na dokument, sicer iz vpisanih podatkov ustvarimo novo.
+export async function shraniStranko(
+    dokumentId: number,
+    formData: FormData,
+) {
+    const strankaId = Number(
+        formData.get("strankaId") ?? "",
+    );
+
+    if (Number.isInteger(strankaId) && strankaId > 0) {
+        await izberiObstojecoStranko(dokumentId, strankaId);
+        return;
+    }
+
+    await ustvariNovoStranko(dokumentId, formData);
+}
+
 const spremeniSalonSchema = z.object({
     dokumentId: z.number().int().positive(),
     salonPrevzema: z.enum([

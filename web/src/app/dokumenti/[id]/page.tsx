@@ -7,8 +7,7 @@ import type { Database } from "@/types/database.types";
 import {
   spremeniPlacano,
   spremeniPopust,
-  spremeniStranko,
-  ustvariInNastaviStranko,
+  shraniStranko,
   spremeniSalonPrevzema,
   spremeniRokIzdelave,
 } from "./actions";
@@ -189,7 +188,9 @@ export default async function DokumentPage({
   const { data: stranke } = !jePartner
     ? await supabase
       .from("stranka")
-      .select("id, naziv, telefonska_stevilka")
+      .select(
+        "id, naziv, telefonska_stevilka, email, hisni_naslov, naziv_podjetja, davcna_stevilka, davcni_zavezanec",
+      )
       .order("naziv")
     : { data: [] };
   if (napakaDokumenta || !dokument) {
@@ -411,11 +412,7 @@ export default async function DokumentPage({
             <UrejanjeStranke
               key={`${dokument.stranka_naziv}-${dokument.stranka_telefonska_stevilka ?? ""}`}
               stranke={stranke ?? []}
-              actionIzberi={spremeniStranko.bind(
-                null,
-                dokument.id,
-              )}
-              actionUstvari={ustvariInNastaviStranko.bind(
+              action={shraniStranko.bind(
                 null,
                 dokument.id,
               )}
