@@ -139,6 +139,8 @@ export default async function DokumentPage({
     postavka_okvir (
       id,
       vzorec,
+      barva,
+      okvir (naziv_barve),
       sirina_okvirja,
       cena_okvirja,
       vrstni_red
@@ -616,7 +618,12 @@ export default async function DokumentPage({
                             <div className="space-y-2">
                               {okvirji.map((okvir) => (
                                 <p key={okvir.id}>
-                                  {okvir.vzorec}
+                                  {[
+                                    okvir.vzorec,
+                                    okvir.okvir?.naziv_barve ?? okvir.barva,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" – ")}
                                 </p>
                               ))}
 

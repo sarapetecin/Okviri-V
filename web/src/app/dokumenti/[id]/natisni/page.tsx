@@ -80,7 +80,9 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
         postavka_okvir (
           id,
           vzorec,
-          vrstni_red
+          barva,
+          vrstni_red,
+          okvir (naziv_barve)
         ),
         postavka_paspartu (
           id,
@@ -143,8 +145,6 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
         (vsota, postavka) => vsota + postavka.cena_postavke,
         0,
     );
-    // Ko sta prikazana Podokvir ali Opombe, je prostora za druge stolpce manj.
-    const manjProstora = prikaziPodokvir || prikaziOpombe;
     const nazivDokumenta =
         dokument.vrsta === "ponudba" ? "PONUDBA" : "NAROČILO";
     return (
@@ -310,23 +310,23 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                             Postavk ni bilo mogoče naložiti.
                         </p>
                     ) : (
-                        <table className="w-full table-fixed border-collapse text-left text-[10px] [overflow-wrap:anywhere]">
+                        <table className="w-full table-auto border-collapse text-left text-[10px] [overflow-wrap:break-word]">
                             <thead>
                                 <tr className="bg-slate-100">
-                                    <th className="w-[4%] border border-slate-300 px-1 py-1">
+                                    <th className="w-px whitespace-nowrap border border-slate-300 px-1 py-1">
                                         ID
                                     </th>
-                                    <th className="w-[4%] border border-slate-300 px-1 py-1">
+                                    <th className="w-px whitespace-nowrap border border-slate-300 px-1 py-1">
                                         Kol.
                                     </th>
-                                    <th className="w-[6%] border border-slate-300 px-1 py-1">
+                                    <th className="w-px whitespace-nowrap border border-slate-300 px-1 py-1">
                                         Dolžina
                                     </th>
-                                    <th className="w-[6%] border border-slate-300 px-1 py-1">
+                                    <th className="w-px whitespace-nowrap border border-slate-300 px-1 py-1">
                                         Širina
                                     </th>
-                                    {prikaziOkvir && <th className={`border border-slate-300 px-1 py-1 ${manjProstora ? "w-[13%]" : "w-[15%]"}`}>
-                                        Okvir + zunanji okvirji
+                                    {prikaziOkvir && <th className="border border-slate-300 px-1 py-1">
+                                        Okvir – barva
                                     </th>}
                                     {prikaziPodokvir && <th className="border border-slate-300 px-1 py-1">
                                         Podokvir
@@ -334,16 +334,16 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                                     {prikaziPaspartu && <th className="border border-slate-300 px-1 py-1">
                                         Paspartu
                                     </th>}
-                                    {prikaziSteklo && <th className={`border border-slate-300 px-1 py-1 ${manjProstora ? "w-[12%]" : "w-[14%]"}`}>
+                                    {prikaziSteklo && <th className="border border-slate-300 px-1 py-1">
                                         Steklo
                                     </th>}
-                                    {prikaziOpis && <th className={`border border-slate-300 px-1 py-1 ${manjProstora ? "w-[12%]" : "w-[15%]"}`}>
+                                    {prikaziOpis && <th className="border border-slate-300 px-1 py-1">
                                         Opis slike
                                     </th>}
                                     {prikaziOpombe && <th className="border border-slate-300 px-1 py-1">
                                         Opombe
                                     </th>}
-                                    <th className="border border-slate-300 px-1 py-1 text-right w-[8%]">
+                                    <th className="border border-slate-300 px-1 py-1 text-right w-px whitespace-nowrap">
                                         Cena
                                     </th>
                                 </tr>
@@ -361,16 +361,16 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                                     ].sort((a, b) => a.vrstni_red - b.vrstni_red);
                                     return (
                                         <tr key={postavka.id} className="break-inside-avoid text-[13px]">
-                                            <td className="border border-slate-300 px-1 py-1 align-top">
+                                            <td className="whitespace-nowrap border border-slate-300 px-1 py-1 align-top">
                                                 {postavka.id}
                                             </td>
-                                            <td className="border border-slate-300 px-1 py-1 align-top">
+                                            <td className="whitespace-nowrap border border-slate-300 px-1 py-1 align-top">
                                                 {postavka.kolicina}
                                             </td>
-                                            <td className="border border-slate-300 px-1 py-1 align-top">
+                                            <td className="whitespace-nowrap border border-slate-300 px-1 py-1 align-top">
                                                 {oblikujMero(postavka.dolzina)}
                                             </td>
-                                            <td className="border border-slate-300 px-1 py-1 align-top">
+                                            <td className="whitespace-nowrap border border-slate-300 px-1 py-1 align-top">
                                                 {oblikujMero(postavka.sirina)}
                                             </td>
                                             {prikaziOkvir && <td className="border border-slate-300 px-1 py-1 align-top">
@@ -378,7 +378,12 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                                                     <div className="space-y-1">
                                                         {okvirji.map((okvir) => (
                                                             <p key={okvir.id}>
-                                                                {okvir.vzorec}
+                                                                {[
+                                                                    okvir.vzorec,
+                                                                    okvir.okvir?.naziv_barve ?? okvir.barva,
+                                                                ]
+                                                                    .filter(Boolean)
+                                                                    .join(" – ")}
                                                             </p>
                                                         ))}
                                                     </div>
