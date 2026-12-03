@@ -3,14 +3,12 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { gesloZaAuth, jeGesloVeljavno } from "@/lib/geslo";
 import { createClient } from "@/lib/supabase/server";
 
 const spremembaGeslaSchema = z
     .object({
-        novoGeslo: z
-            .string()
-            .min(12, "Geslo mora imeti najmanj 12 znakov.")
-            .max(200),
+        novoGeslo: z.string().max(200),
 
         ponoviGeslo: z.string(),
     })
@@ -40,7 +38,24 @@ export async function spremeniPrvoGeslo(
         ponoviGeslo: formData.get("ponoviGeslo"),
     });
 
-    if (!rezultat.success) {
+    const { data: profil, error: napakaProfila } =
+        await supabase
+            .from("uporabnik")
+            .select("uporabniske_pravice")
+            .eq("auth_user_id", podatkiZetona.claims.sub)
+            .maybeSingle();
+
+    if (napakaProfila || !profil) {
+        redirect("/prijava?napaka=profil");
+    }
+
+    if (
+        !rezultat.success ||
+        !jeGesloVeljavno(
+            rezultat.data.novoGeslo,
+            profil.uporabniske_pravice,
+        )
+    ) {
         redirect(
             "/spremeni-geslo?napaka=neveljavni-podatki",
         );
@@ -48,7 +63,10 @@ export async function spremeniPrvoGeslo(
 
     const { error: napakaGesla } =
         await supabase.auth.updateUser({
-            password: rezultat.data.novoGeslo,
+            password: gesloZaAuth(
+                rezultat.data.novoGeslo,
+                profil.uporabniske_pravice,
+            ),
         });
 
     if (napakaGesla) {

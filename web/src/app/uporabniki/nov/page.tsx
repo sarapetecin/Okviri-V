@@ -33,7 +33,7 @@ export default async function NovUporabnikPage({
 
     const sporociloNapake =
         napaka === "neveljavni-podatki"
-            ? "Preveri vnesene podatke. Začasno geslo mora imeti najmanj 12 znakov, obe gesli pa se morata ujemati."
+            ? "Preveri vnesene podatke. Zaposleni potrebuje PIN z najmanj 4 številkami, administrator in partner pa geslo z najmanj 12 znaki. Obe vnosa se morata ujemati."
             : napaka === "uporabnisko-ime-obstaja"
                 ? "To uporabniško ime že obstaja."
                 : napaka === "email-obstaja"
@@ -150,14 +150,15 @@ export default async function NovUporabnikPage({
                                 name="geslo"
                                 type="password"
                                 required
-                                minLength={12}
+                                minLength={4}
                                 maxLength={200}
                                 autoComplete="new-password"
                                 className={inputClassName}
                             />
 
                             <p className="mt-2 text-xs text-slate-500" >
-                                Uporabi najmanj 12 znakov.
+                                Zaposleni: PIN z najmanj 4 številkami.
+                                Administrator in partner: najmanj 12 znakov.
                             </p>
                         </div>
 
@@ -174,7 +175,7 @@ export default async function NovUporabnikPage({
                                 name="ponoviGeslo"
                                 type="password"
                                 required
-                                minLength={12}
+                                minLength={4}
                                 maxLength={200}
                                 autoComplete="new-password"
                                 className={inputClassName}

@@ -2,6 +2,13 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 
+import {
+    NAJMANJ_STEVK_PIN,
+    NAJMANJ_ZNAKOV_GESLA,
+    NAJVEC_STEVK_PIN,
+    uporabljaPin,
+} from "@/lib/geslo";
+
 import { spremeniPrvoGeslo } from "./actions";
 
 type SpremeniGesloPageProps = {
@@ -28,7 +35,7 @@ export default async function SpremeniGesloPage({
     const { data: profil, error: napakaProfila } =
         await supabase
             .from("uporabnik")
-            .select("aktiven, mora_spremeniti_geslo")
+            .select("aktiven, mora_spremeniti_geslo, uporabniske_pravice")
             .eq("auth_user_id", authUserId)
             .maybeSingle();
 
@@ -44,9 +51,28 @@ export default async function SpremeniGesloPage({
         redirect("/");
     }
 
+    const pin = uporabljaPin(profil.uporabniske_pravice);
+
+    const pravilo = pin
+        ? `PIN mora imeti najmanj ${NAJMANJ_STEVK_PIN} številke (samo številke).`
+        : `Geslo mora imeti najmanj ${NAJMANJ_ZNAKOV_GESLA} znakov.`;
+
+    // Atributi polja za PIN (številska tipkovnica na telefonu) ali geslo.
+    const lastnostiPolja = pin
+        ? {
+              minLength: NAJMANJ_STEVK_PIN,
+              maxLength: NAJVEC_STEVK_PIN,
+              inputMode: "numeric" as const,
+              pattern: `\\d{${NAJMANJ_STEVK_PIN},${NAJVEC_STEVK_PIN}}`,
+          }
+        : {
+              minLength: NAJMANJ_ZNAKOV_GESLA,
+              maxLength: 200,
+          };
+
     const sporociloNapake =
         napaka === "neveljavni-podatki"
-            ? "Geslo mora imeti najmanj 12 znakov, obe gesli pa se morata ujemati."
+            ? `${pravilo} Oba vnosa se morata ujemati.`
             : napaka === "sprememba-gesla"
                 ? "Gesla ni bilo mogoče spremeniti."
                 : napaka === "zakljucek"
@@ -89,7 +115,7 @@ export default async function SpremeniGesloPage({
                             htmlFor="novoGeslo"
                             className="mb-2 block text-sm font-medium text-slate-700"
                         >
-                            Novo geslo *
+                            {pin ? "Nov PIN *" : "Novo geslo *"}
                         </label>
 
                         <input
@@ -97,15 +123,14 @@ export default async function SpremeniGesloPage({
                             name="novoGeslo"
                             type="password"
                             required
-                            minLength={12}
-                            maxLength={200}
+                            {...lastnostiPolja}
                             autoComplete="new-password"
                             autoFocus
                             className={inputClassName}
                         />
 
                         <p className="mt-2 text-xs text-slate-500">
-                            Geslo mora imeti najmanj 12 znakov.
+                            {pravilo}
                         </p>
                     </div>
 
@@ -114,7 +139,7 @@ export default async function SpremeniGesloPage({
                             htmlFor="ponoviGeslo"
                             className="mb-2 block text-sm font-medium text-slate-700"
                         >
-                            Ponovi novo geslo *
+                            {pin ? "Ponovi nov PIN *" : "Ponovi novo geslo *"}
                         </label>
 
                         <input
@@ -122,8 +147,7 @@ export default async function SpremeniGesloPage({
                             name="ponoviGeslo"
                             type="password"
                             required
-                            minLength={12}
-                            maxLength={200}
+                            {...lastnostiPolja}
                             autoComplete="new-password"
                             className={inputClassName}
                         />

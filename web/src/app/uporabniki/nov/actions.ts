@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { gesloZaAuth, jeGesloVeljavno } from "@/lib/geslo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,10 +22,7 @@ const novUporabnikSchema = z
             .toLowerCase()
             .email("E-poštni naslov ni veljaven."),
 
-        geslo: z
-            .string()
-            .min(12, "Začasno geslo mora imeti najmanj 12 znakov.")
-            .max(200),
+        geslo: z.string().max(200),
 
         ponoviGeslo: z.string(),
 
@@ -36,6 +34,18 @@ const novUporabnikSchema = z
 
         aktiven: z.boolean(),
     })
+    .refine(
+        (podatki) =>
+            jeGesloVeljavno(
+                podatki.geslo,
+                podatki.uporabniskePravice,
+            ),
+        {
+            message:
+                "Zaposleni potrebuje PIN z najmanj 4 številkami, ostali geslo z najmanj 12 znaki.",
+            path: ["geslo"],
+        },
+    )
     .refine(
         (podatki) => podatki.geslo === podatki.ponoviGeslo,
         {
@@ -107,7 +117,10 @@ export async function ustvariUporabnika(
         error: napakaUstvarjanja,
     } = await admin.auth.admin.createUser({
         email: rezultat.data.email,
-        password: rezultat.data.geslo,
+        password: gesloZaAuth(
+            rezultat.data.geslo,
+            rezultat.data.uporabniskePravice,
+        ),
         email_confirm: true,
         user_metadata: {
             uporabnisko_ime: rezultat.data.uporabniskoIme,
