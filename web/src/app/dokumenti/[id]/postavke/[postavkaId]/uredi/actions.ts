@@ -10,8 +10,8 @@ const urejenaPostavkaSchema = z.object({
     dokumentId: z.number().int().positive(),
     postavkaId: z.number().int().positive(),
     kolicina: z.number().int().min(1),
-    dolzina: z.number().positive().max(10000),
-    sirina: z.number().positive().max(10000),
+    dolzina: z.number().positive().max(10000).nullable(),
+    sirina: z.number().positive().max(10000).nullable(),
     opisSlike: z.string().trim().nullable(),
     opombe: z.string().trim().nullable(),
     merePaspartuja: z.string().trim().max(100).nullable(),
@@ -55,6 +55,20 @@ const urejenaPostavkaSchema = z.object({
 function preberiStevilo(vrednost: FormDataEntryValue | null) {
     if (typeof vrednost !== "string" || vrednost.trim() === "") {
         return Number.NaN;
+    }
+
+    return Number(vrednost);
+}
+
+// Prazno polje za mero pomeni "ni podano" (null), ne napake.
+function preberiMero(
+    vrednost: FormDataEntryValue | null,
+) {
+    if (
+        typeof vrednost !== "string" ||
+        vrednost.trim() === ""
+    ) {
+        return null;
     }
 
     return Number(vrednost);
@@ -134,8 +148,8 @@ export async function urediPostavko(
         dokumentId,
         postavkaId,
         kolicina: preberiStevilo(formData.get("kolicina")),
-        dolzina: preberiStevilo(formData.get("dolzina")),
-        sirina: preberiStevilo(formData.get("sirina")),
+        dolzina: preberiMero(formData.get("dolzina")),
+        sirina: preberiMero(formData.get("sirina")),
 
         opisSlike:
             typeof opisSlikeVrednost === "string"
@@ -219,8 +233,10 @@ export async function urediPostavko(
     const parametri = {
         p_postavka_id: postavka.id,
         p_kolicina: rezultat.data.kolicina,
-        p_dolzina: rezultat.data.dolzina,
-        p_sirina: rezultat.data.sirina,
+        // Mere so neobvezne (null). Generirani tipi Supabase za argumente
+        // funkcij ne dovolijo null, funkcija v bazi pa ga sprejme.
+        p_dolzina: rezultat.data.dolzina as number,
+        p_sirina: rezultat.data.sirina as number,
         p_ogledalo: rezultat.data.ogledalo,
         p_okvir_ids: rezultat.data.okvirIds,
         p_paspartu_ids: rezultat.data.paspartuIds,

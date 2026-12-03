@@ -33,7 +33,7 @@ type Props = {
     ) => Promise<void>;
     actionDokoncano: (
         dokumentId: number,
-    ) => Promise<void>;
+    ) => Promise<{ napaka: string } | undefined>;
     actionRocnoZapri: (
         dokumentIds: number[],
     ) => Promise<void>;
@@ -172,7 +172,11 @@ export function TabelaDokumentov({
         setDokumentVObdelavi(dokumentId);
 
         zacniAkcijo(() => {
-            void actionDokoncano(dokumentId);
+            void actionDokoncano(dokumentId).then((odgovor) => {
+                if (odgovor?.napaka) {
+                    window.alert(odgovor.napaka);
+                }
+            });
         });
     }
 
@@ -196,7 +200,7 @@ export function TabelaDokumentov({
         }
 
         const potrjeno = window.confirm(
-            `Ročno bo zaprtih ${izbranaNarocila.length} naročil. Naročila bodo ostala shranjena, SMS pa ne bo poslan. Nadaljujem?`,
+            `Ročno bo zaprtih ${izbranaNarocila.length} naročil. Naročila bodo ostala shranjena. Nadaljujem?`,
         );
 
         if (!potrjeno) {

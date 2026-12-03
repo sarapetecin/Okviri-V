@@ -150,7 +150,17 @@ export default async function DokumentiPage({
         );
     }
 
-    if (iskanaStranka) {
+    // Številka dokumenta (npr. "123" ali "#123"): poišči po številki
+    // ali po stranki, ki ima to število v imenu.
+    const iskanaStevilka = /^#?\d{1,15}$/.test(iskanaStranka)
+        ? iskanaStranka.replace("#", "")
+        : null;
+
+    if (iskanaStevilka) {
+        poizvedba = poizvedba.or(
+            `id.eq.${iskanaStevilka},stranka_naziv.ilike.*${iskanaStevilka}*`,
+        );
+    } else if (iskanaStranka) {
         poizvedba = poizvedba.ilike(
             "stranka_naziv",
             `%${iskanaStranka}%`,
@@ -375,7 +385,7 @@ export default async function DokumentiPage({
                                     htmlFor="strankaNarocila"
                                     className="sr-only"
                                 >
-                                    Poišči stranko
+                                    Poišči po stranki ali številki
                                 </label>
 
                                 <input
@@ -383,7 +393,7 @@ export default async function DokumentiPage({
                                     name="stranka"
                                     type="search"
                                     defaultValue={iskanaStranka}
-                                    placeholder="Poišči po stranki ..."
+                                    placeholder="Poišči po stranki ali številki ..."
                                     className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:bg-white focus:ring-2 focus:ring-slate-200"
                                 />
                             </div>
@@ -511,7 +521,7 @@ export default async function DokumentiPage({
                                     htmlFor="strankaDokumenta"
                                     className="sr-only"
                                 >
-                                    Poišči stranko
+                                    Poišči po stranki ali številki
                                 </label>
 
                                 <input
@@ -519,7 +529,7 @@ export default async function DokumentiPage({
                                     name="stranka"
                                     type="search"
                                     defaultValue={iskanaStranka}
-                                    placeholder="Poišči po stranki ..."
+                                    placeholder="Poišči po stranki ali številki ..."
                                     className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:bg-white focus:ring-2 focus:ring-slate-200"
                                 />
                             </div>

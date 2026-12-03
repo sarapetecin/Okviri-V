@@ -24,6 +24,8 @@ import { UrejanjeStranke } from "./urejanje-stranke";
 import { IzbiraSalona } from "./izbira-salona";
 import { KoledarRoka } from "./koledar-roka";
 import { GumbNatisniNeposredno } from "./natisni/gumb-natisni-neposredno";
+import { ustvariPrazenDokument } from "../ustvari-prazen-dokument";
+import { GumbUstvariDokument } from "../gumb-dodaj-narocilo-ponudbo";
 
 import { format, parseISO, startOfWeek, addDays } from "date-fns";
 
@@ -199,7 +201,11 @@ export default async function DokumentPage({
     notFound();
   }
 
-  function oblikujMero(mera: number) {
+  function oblikujMero(mera: number | null) {
+    if (mera === null) {
+      return "—";
+    }
+
     return new Intl.NumberFormat("sl-SI", {
       maximumFractionDigits: 1,
     }).format(mera);
@@ -299,6 +305,30 @@ export default async function DokumentPage({
               steviloSlikNarocila={steviloSlikNarocila}
               imaStranko={dokument.stranka_id !== null}
             />
+
+            {/* Nov dokument iste vrste (partner lahko ustvari samo ponudbo) */}
+            {(!jePartner || dokument.vrsta === "ponudba") && (
+              <form
+                action={ustvariPrazenDokument.bind(
+                  null,
+                  dokument.vrsta,
+                )}
+              >
+                <GumbUstvariDokument
+                  majhen
+                  naziv={
+                    dokument.vrsta === "ponudba"
+                      ? "+ Nova ponudba"
+                      : "+ Novo naročilo"
+                  }
+                  nazivMedShranjevanjem={
+                    dokument.vrsta === "ponudba"
+                      ? "Ustvarjam ponudbo ..."
+                      : "Ustvarjam naročilo ..."
+                  }
+                />
+              </form>
+            )}
 
             <Link
               href={

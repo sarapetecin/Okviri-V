@@ -133,7 +133,7 @@ export default async function IzbiraOkvirjaPage({
           </h2>
 
           <p className="mt-2 text-sm text-slate-600">
-            {postavka.dolzina} × {postavka.sirina} cm
+            {postavka.dolzina ?? "—"} × {postavka.sirina ?? "—"} cm
             {" · "}
             Količina: {postavka.kolicina}
             {" · "}

@@ -21,7 +21,11 @@ function oblikujZnesek(znesek: number) {
         currency: "EUR",
     }).format(znesek);
 }
-function oblikujMero(mera: number) {
+function oblikujMero(mera: number | null) {
+    if (mera === null) {
+        return "—";
+    }
+
     return new Intl.NumberFormat("sl-SI", {
         maximumFractionDigits: 1,
     }).format(mera);

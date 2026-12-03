@@ -457,7 +457,7 @@ export default async function NovaPostavkaPage({
                         htmlFor="dolzina"
                         className="mb-1 block text-sm font-medium text-slate-700"
                       >
-                        Dolžina (cm) *
+                        Dolžina (cm)
                       </label>
 
                       <input
@@ -467,8 +467,7 @@ export default async function NovaPostavkaPage({
                         min="0.1"
                         max="10000"
                         step="0.1"
-                        defaultValue={urejanaPostavka?.dolzina}
-                        required
+                        defaultValue={urejanaPostavka?.dolzina ?? ""}
                         className={inputClassName}
                       />
                     </div>
@@ -478,7 +477,7 @@ export default async function NovaPostavkaPage({
                         htmlFor="sirina"
                         className="mb-1 block text-sm font-medium text-slate-700"
                       >
-                        Širina (cm) *
+                        Širina (cm)
                       </label>
 
                       <input
@@ -488,8 +487,7 @@ export default async function NovaPostavkaPage({
                         min="0.1"
                         max="10000"
                         step="0.1"
-                        defaultValue={urejanaPostavka?.sirina}
-                        required
+                        defaultValue={urejanaPostavka?.sirina ?? ""}
                         className={inputClassName}
                       />
                     </div>

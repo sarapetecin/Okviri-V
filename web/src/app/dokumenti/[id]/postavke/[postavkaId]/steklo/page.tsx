@@ -143,7 +143,7 @@ export default async function IzbiraSteklaPage({
           </h2>
 
           <p className="mt-2 text-sm text-slate-600">
-            {postavka.dolzina} × {postavka.sirina} cm
+            {postavka.dolzina ?? "—"} × {postavka.sirina ?? "—"} cm
             {" · "}
             Količina: {postavka.kolicina}
             {" · "}
@@ -195,8 +195,8 @@ export default async function IzbiraSteklaPage({
 
                 {stekla.map((steklo) => {
                   const cena =
-                    (postavka.dolzina / 100) *
-                    (postavka.sirina / 100) *
+                    ((postavka.dolzina ?? 0) / 100) *
+                    ((postavka.sirina ?? 0) / 100) *
                     steklo.prodajna_cena *
                     postavka.kolicina;
 

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+
+import { Navigacija } from "./navigacija";
 import { ZaklepStevilskihPolj } from "./zaklep-stevilskih-polj";
 
 const geistSans = Geist({
@@ -31,6 +33,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <ZaklepStevilskihPolj />
+        <Suspense fallback={null}>
+          <Navigacija />
+        </Suspense>
         {children}
       </body>
     </html>

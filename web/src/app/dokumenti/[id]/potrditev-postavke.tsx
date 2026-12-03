@@ -13,6 +13,13 @@ export function PotrditevPostavke({ postavkaId, dodana }: PotrditevPostavkeProps
     useEffect(() => {
         // Kratek zamik, da navigacija najprej konča svoje premikanje strani.
         const premik = window.setTimeout(() => {
+            if (dodana) {
+                // Po dodani novi postavki se vrni na vrh strani.
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                return;
+            }
+
+            // Po shranjeni (urejeni) postavki se pomakni do nje.
             document
                 .getElementById(`postavka-${postavkaId}`)
                 ?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -24,7 +31,7 @@ export function PotrditevPostavke({ postavkaId, dodana }: PotrditevPostavkeProps
             window.clearTimeout(premik);
             window.clearTimeout(skrij);
         };
-    }, [postavkaId]);
+    }, [postavkaId, dodana]);
 
     if (!vidna) {
         return null;

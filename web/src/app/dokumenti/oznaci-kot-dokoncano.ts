@@ -10,9 +10,13 @@ const dokumentSchema = z.object({
     dokumentId: z.number().int().positive(),
 });
 
+/**
+ * Označi naročilo kot dokončano. Ob napaki ne preusmeri, ampak vrne
+ * sporočilo, da uporabnik ostane na strani, s katere je kliknil.
+ */
 export async function oznaciKotDokoncano(
     dokumentId: number,
-) {
+): Promise<{ napaka: string } | undefined> {
     const supabase = await createClient();
 
     const {
@@ -33,9 +37,7 @@ export async function oznaciKotDokoncano(
         });
 
     if (!rezultat.success) {
-        redirect(
-            "/dokumenti?napaka=neveljavni-podatki",
-        );
+        return { napaka: "Neveljavna številka naročila." };
     }
 
     const {
@@ -65,9 +67,9 @@ export async function oznaciKotDokoncano(
         "zaposleni";
 
     if (!jeInterniUporabnik) {
-        redirect(
-            "/dokumenti?napaka=ni-dovoljenja",
-        );
+        return {
+            napaka: "Nimaš dovoljenja za zaključevanje naročil.",
+        };
     }
 
     const {
@@ -84,9 +86,7 @@ export async function oznaciKotDokoncano(
         !dokument ||
         dokument.vrsta !== "narocilo"
     ) {
-        redirect(
-            "/dokumenti?napaka=dokument-ne-obstaja",
-        );
+        return { napaka: "Naročilo ne obstaja." };
     }
 
     if (
@@ -94,7 +94,10 @@ export async function oznaciKotDokoncano(
         dokument.status === "rocno_zaprto" ||
         dokument.status === "preklicano"
     ) {
-        redirect("/dokumenti?vrsta=narocilo");
+        // Že zaključeno: samo osveži prikaz.
+        revalidatePath("/");
+        revalidatePath("/dokumenti");
+        return;
     }
 
     const { error } = await supabase.rpc(
@@ -111,9 +114,9 @@ export async function oznaciKotDokoncano(
             error,
         );
 
-        redirect(
-            "/dokumenti?vrsta=narocilo&napaka=sprememba-statusa",
-        );
+        return {
+            napaka: `Naročila #${dokument.id} ni bilo mogoče označiti kot dokončano. ${error.message}`,
+        };
     }
 
     revalidatePath("/");

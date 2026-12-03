@@ -136,7 +136,7 @@ export default async function DodatnaDelaPage({
           </h2>
 
           <p className="mt-2 text-sm text-slate-600">
-            Mere: {postavka.dolzina} × {postavka.sirina} cm
+            Mere: {postavka.dolzina ?? "—"} × {postavka.sirina ?? "—"} cm
             {" · "}
             Površina: {oblikujStevilo(povrsina)} m²
             {" · "}

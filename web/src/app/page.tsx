@@ -3,9 +3,9 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 
-import { odjava } from "./actions";
 import { ustvariPrazenDokument } from "./dokumenti/ustvari-prazen-dokument";
 import { GumbUstvariDokument } from "./dokumenti/gumb-dodaj-narocilo-ponudbo";
+import { TedenskiPregled } from "./tedenski-pregled";
 
 export default async function ZacetnaStran() {
   const supabase = await createClient();
@@ -22,7 +22,7 @@ export default async function ZacetnaStran() {
   const { data: uporabnik, error: napakaUporabnika } =
     await supabase
       .from("uporabnik")
-      .select("uporabnisko_ime, uporabniske_pravice")
+      .select("uporabniske_pravice")
       .eq("auth_user_id", authUserId)
       .maybeSingle();
 
@@ -39,41 +39,6 @@ export default async function ZacetnaStran() {
 
   return (
     <main className="min-h-screen bg-slate-100">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-slate-500">
-              Okviri V
-            </p>
-
-            <h1 className="text-xl font-bold text-slate-900">
-              Sistem naročil
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="text-right">
-              <p className="text-sm font-medium text-slate-900">
-                {uporabnik.uporabnisko_ime}
-              </p>
-
-              <p className="text-xs capitalize text-slate-500">
-                {uporabnik.uporabniske_pravice}
-              </p>
-            </div>
-
-            <form action={odjava}>
-              <button
-                type="submit"
-                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-              >
-                Odjava
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
-
       <section className="mx-auto max-w-7xl px-6 py-10">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -115,6 +80,9 @@ export default async function ZacetnaStran() {
             )}
           </div>
         </div>
+
+        {/* Tedenski pregled zasedenosti (samo interni uporabniki) */}
+        {!jePartner && <TedenskiPregled />}
 
         {/* Glavni del */}
         <div

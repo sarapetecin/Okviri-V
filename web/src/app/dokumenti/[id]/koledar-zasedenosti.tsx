@@ -7,21 +7,7 @@ import { DayPicker } from "react-day-picker";
 
 import "react-day-picker/style.css";
 
-function razredZasedenosti(stevilo: number) {
-    if (stevilo <= 30) {
-        return "bg-green-100 text-green-900";
-    }
-
-    if (stevilo <= 60) {
-        return "bg-yellow-100 text-yellow-900";
-    }
-
-    if (stevilo <= 75) {
-        return "bg-orange-100 text-orange-900";
-    }
-
-    return "bg-red-100 text-red-900";
-}
+import { razredZasedenosti } from "@/lib/zasedenost";
 
 /* Število slik v tednu izbranega datuma (ključ je četrtek tega tedna). */
 export function zasedenostTedna(

@@ -69,8 +69,9 @@ export function IzbiraPaspartuja({
     : povrsina <= 2400 ? 0.388888889
       : povrsina <= 4800 ? 0.666666667
         : povrsina <= 9600 ? 1 : 1.388889;
+  // Brez mer (0) je cena paspartuja 0, kot v bazi.
   const izracunajCeno = (prodajnaCena: number) =>
-    Math.round((prodajnaCena * faktor * kolicina + Number.EPSILON) * 100) / 100;
+    povrsina <= 0 ? 0 : Math.round((prodajnaCena * faktor * kolicina + Number.EPSILON) * 100) / 100;
 
   return (
     <div className="space-y-5">

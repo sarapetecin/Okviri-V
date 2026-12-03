@@ -176,7 +176,7 @@ export type Database = {
       narocilo_postavka: {
         Row: {
           cena_postavke: number
-          dolzina: number
+          dolzina: number | null
           id: number
           kolicina: number
           mere_paspartuja: string | null
@@ -185,13 +185,13 @@ export type Database = {
           opis_slike: string | null
           opombe: string | null
           postavitev: string
-          sirina: number
+          sirina: number | null
           ustvarjeno_at: string
           vrstni_red: number
         }
         Insert: {
           cena_postavke?: number
-          dolzina: number
+          dolzina?: number | null
           id?: number
           kolicina?: number
           mere_paspartuja?: string | null
@@ -200,13 +200,13 @@ export type Database = {
           opis_slike?: string | null
           opombe?: string | null
           postavitev?: string
-          sirina: number
+          sirina?: number | null
           ustvarjeno_at?: string
           vrstni_red?: number
         }
         Update: {
           cena_postavke?: number
-          dolzina?: number
+          dolzina?: number | null
           id?: number
           kolicina?: number
           mere_paspartuja?: string | null
@@ -215,7 +215,7 @@ export type Database = {
           opis_slike?: string | null
           opombe?: string | null
           postavitev?: string
-          sirina?: number
+          sirina?: number | null
           ustvarjeno_at?: string
           vrstni_red?: number
         }
