@@ -7,7 +7,11 @@ import { DayPicker } from "react-day-picker";
 
 import "react-day-picker/style.css";
 
-import { razredZasedenosti } from "@/lib/zasedenost";
+import {
+    MEJE_ZASEDENOSTI,
+    razredZasedenosti,
+    stopnjaZasedenosti,
+} from "@/lib/zasedenost";
 
 /* Število slik v tednu izbranega datuma (ključ je četrtek tega tedna). */
 export function zasedenostTedna(
@@ -44,6 +48,14 @@ export function KoledarZasedenosti({
     const trenutnoStevilo = zasedenostTedna(izbraniDatum, zasedenost);
     const skupnoPoShranitvi = trenutnoStevilo + steviloSlikNarocila;
 
+    // Barva velja samo za četrtke (ključ tedna).
+    const stopnjaCetrtka = (datum: Date) =>
+        datum.getDay() === 4
+            ? stopnjaZasedenosti(
+                zasedenost[format(datum, "yyyy-MM-dd")] ?? 0,
+            )
+            : null;
+
     return (
         <>
                     <DayPicker
@@ -69,55 +81,14 @@ export function KoledarZasedenosti({
                             cetrtek: (datum) =>
                                 datum.getDay() === 4,
 
-                            zelena: (datum) => {
-                                const kljuc = format(
-                                    datum,
-                                    "yyyy-MM-dd",
-                                );
-
-                                return (
-                                    datum.getDay() === 4 &&
-                                    (zasedenost[kljuc] ?? 0) <= 30
-                                );
-                            },
-
-                            rumena: (datum) => {
-                                const stevilo =
-                                    zasedenost[
-                                    format(datum, "yyyy-MM-dd")
-                                    ] ?? 0;
-
-                                return (
-                                    datum.getDay() === 4 &&
-                                    stevilo >= 31 &&
-                                    stevilo <= 60
-                                );
-                            },
-
-                            oranzna: (datum) => {
-                                const stevilo =
-                                    zasedenost[
-                                    format(datum, "yyyy-MM-dd")
-                                    ] ?? 0;
-
-                                return (
-                                    datum.getDay() === 4 &&
-                                    stevilo >= 61 &&
-                                    stevilo <= 75
-                                );
-                            },
-
-                            rdeca: (datum) => {
-                                const stevilo =
-                                    zasedenost[
-                                    format(datum, "yyyy-MM-dd")
-                                    ] ?? 0;
-
-                                return (
-                                    datum.getDay() === 4 &&
-                                    stevilo >= 76
-                                );
-                            },
+                            zelena: (datum) =>
+                                stopnjaCetrtka(datum) === "zelena",
+                            modra: (datum) =>
+                                stopnjaCetrtka(datum) === "modra",
+                            oranzna: (datum) =>
+                                stopnjaCetrtka(datum) === "oranzna",
+                            rdeca: (datum) =>
+                                stopnjaCetrtka(datum) === "rdeca",
                         }}
                         modifiersClassNames={{
                             danes:
@@ -126,8 +97,8 @@ export function KoledarZasedenosti({
                                 "font-bold ring-2 ring-slate-500",
                             zelena:
                                 "!bg-green-100 !text-green-900",
-                            rumena:
-                                "!bg-yellow-100 !text-yellow-900",
+                            modra:
+                                "!bg-blue-100 !text-blue-900",
                             oranzna:
                                 "!bg-orange-100 !text-orange-900",
                             rdeca:
@@ -157,16 +128,16 @@ export function KoledarZasedenosti({
 
                     <div className="mt-3 grid grid-cols-2 gap-1 text-xs text-slate-600">
                         <span className="rounded bg-green-100 px-2 py-1">
-                            0–30
+                            0–{MEJE_ZASEDENOSTI.zelena}
                         </span>
-                        <span className="rounded bg-yellow-100 px-2 py-1">
-                            31–60
+                        <span className="rounded bg-blue-100 px-2 py-1">
+                            {MEJE_ZASEDENOSTI.zelena + 1}–{MEJE_ZASEDENOSTI.modra}
                         </span>
                         <span className="rounded bg-orange-100 px-2 py-1">
-                            61–75
+                            {MEJE_ZASEDENOSTI.modra + 1}–{MEJE_ZASEDENOSTI.oranzna}
                         </span>
                         <span className="rounded bg-red-100 px-2 py-1">
-                            76 ali več
+                            {MEJE_ZASEDENOSTI.oranzna + 1} ali več
                         </span>
                     </div>
         </>

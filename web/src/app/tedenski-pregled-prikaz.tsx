@@ -4,12 +4,12 @@ import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import Link from "next/link";
 import { useState, useTransition, type ReactNode } from "react";
 
-import { razredZasedenosti } from "@/lib/zasedenost";
+import { MEJE_ZASEDENOSTI, razredZasedenosti } from "@/lib/zasedenost";
 
 import { oznaciKotDokoncano } from "./dokumenti/oznaci-kot-dokoncano";
 
 /** Polna zasedenost tedna (enaka meja kot v koledarju naročila). */
-const KAPACITETA = 75;
+const KAPACITETA = MEJE_ZASEDENOSTI.oranzna;
 const PRIKAZANIH_TEDNOV = 6;
 
 export type NarociloVPregledu = {
