@@ -86,7 +86,10 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
           vzorec,
           barva,
           vrstni_red,
-          okvir (naziv_barve)
+          okvir (
+            naziv_barve,
+            dobavitelj (naziv)
+          )
         ),
         postavka_paspartu (
           id,
@@ -388,6 +391,12 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                                                                 ]
                                                                     .filter(Boolean)
                                                                     .join(" – ")}
+                                                                {okvir.okvir?.dobavitelj?.naziv && (
+                                                                    <span className="text-slate-600">
+                                                                        {" "}
+                                                                        ({okvir.okvir.dobavitelj.naziv})
+                                                                    </span>
+                                                                )}
                                                             </p>
                                                         ))}
                                                     </div>
