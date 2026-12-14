@@ -58,6 +58,7 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
         stranka_davcni_zavezanec,
         stranka_davcna_stevilka,
         popust,
+        doplacilo_nujnost,
         skupni_znesek,
         izdal_ime
       `,
@@ -88,7 +89,7 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
           vrstni_red,
           okvir (
             naziv_barve,
-            dobavitelj (naziv)
+            dobavitelj (naziv, kratica)
           )
         ),
         postavka_paspartu (
@@ -269,10 +270,12 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                             </p>
                         </div>
 
-                        {dokument.popust > 0 && !napakaPostavk && (
+                        {(dokument.popust > 0 || (dokument.doplacilo_nujnost ?? 0) > 0) && !napakaPostavk && (
                             <div className="flex items-baseline gap-8">
                                 <p className="text-xs text-slate-600">
-                                    Brez popusta
+                                    {(dokument.doplacilo_nujnost ?? 0) > 0
+                                        ? "Osnovna cena"
+                                        : "Brez popusta"}
                                 </p>
                                 <p className="whitespace-nowrap text-xs font-medium">
                                     {oblikujZnesek(cenaBrezPopusta)}
@@ -287,6 +290,17 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                                 </p>
                                 <p className="whitespace-nowrap text-xs font-medium">
                                     {dokument.popust} %
+                                </p>
+                            </div>
+                        )}
+
+                        {(dokument.doplacilo_nujnost ?? 0) > 0 && (
+                            <div className="flex items-baseline gap-8">
+                                <p className="text-xs text-slate-600">
+                                    Nujna izdelava
+                                </p>
+                                <p className="whitespace-nowrap text-xs font-medium">
+                                    +{dokument.doplacilo_nujnost} %
                                 </p>
                             </div>
                         )}
@@ -326,10 +340,10 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                                     <th className="w-px whitespace-nowrap border border-slate-300 px-1 py-1">
                                         Kol.
                                     </th>
-                                    <th className="w-px whitespace-nowrap border border-slate-300 px-1 py-1">
+                                    <th className="w-[18mm] min-w-[18mm] whitespace-nowrap border border-slate-300 px-1 py-1">
                                         Dolžina
                                     </th>
-                                    <th className="w-px whitespace-nowrap border border-slate-300 px-1 py-1">
+                                    <th className="w-[18mm] min-w-[18mm] whitespace-nowrap border border-slate-300 px-1 py-1">
                                         Širina
                                     </th>
                                     {prikaziOkvir && <th className="border border-slate-300 px-1 py-1">
@@ -386,17 +400,12 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                                                         {okvirji.map((okvir) => (
                                                             <p key={okvir.id}>
                                                                 {[
+                                                                    okvir.okvir?.dobavitelj?.kratica,
                                                                     okvir.vzorec,
                                                                     okvir.okvir?.naziv_barve ?? okvir.barva,
                                                                 ]
                                                                     .filter(Boolean)
                                                                     .join(" – ")}
-                                                                {okvir.okvir?.dobavitelj?.naziv && (
-                                                                    <span className="text-slate-600">
-                                                                        {" "}
-                                                                        ({okvir.okvir.dobavitelj.naziv})
-                                                                    </span>
-                                                                )}
                                                             </p>
                                                         ))}
                                                     </div>
@@ -490,6 +499,11 @@ export default async function NatisniPage({ params }: NatisniPageProps) {
                             5 % popusta nudimo ob prijavi na e-novičke. Popust velja ves čas
                             prijave, koda pa je vaš e-mail, s katerim ste se prijavili na{" "}
                             <strong>www.okviri.net</strong>.
+                        </p>
+                        <p>
+                            Nujna izdelava: za rok izdelave na dan sprejema zaračunamo{" "}
+                            <strong>30 %</strong>, za rok do 3 dni od sprejema pa{" "}
+                            <strong>20 %</strong> doplačila.
                         </p>
                         <p className="text-orange-500">
                             Spremljajte nas tudi na FB, IG in LinkedIn.

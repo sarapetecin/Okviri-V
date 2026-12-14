@@ -104,7 +104,7 @@ export default async function DokumentPage({
   const { data: dokument, error: napakaDokumenta } = await supabase
     .from("narocilo")
     .select(
-      "id, datum_sprejema, rok_izdelave, stranka_id, stranka_naziv, stranka_telefonska_stevilka, stranka_email, stranka_hisni_naslov, vrsta, status, popust, placano, salon_prevzema, skupni_znesek, izdal_ime",
+      "id, datum_sprejema, rok_izdelave, stranka_id, stranka_naziv, stranka_telefonska_stevilka, stranka_email, stranka_hisni_naslov, vrsta, status, popust, doplacilo_nujnost, placano, salon_prevzema, skupni_znesek, izdal_ime",
     )
     .eq("id", dokumentId)
     .maybeSingle();
@@ -218,7 +218,7 @@ export default async function DokumentPage({
       0,
     ) ?? 0;
 
-  // Enak izračun kot v bazi: vsota cen postavk pred popustom.
+  // Enak izračun kot v bazi: vsota cen postavk pred popustom in doplačilom za nujnost.
   const cenaBrezPopusta =
     postavke?.reduce(
       (vsota, postavka) => vsota + postavka.cena_postavke,
@@ -461,9 +461,9 @@ export default async function DokumentPage({
             <p className="mt-2 text-3xl font-bold text-slate-900">
               {oblikujZnesek(dokument.skupni_znesek)}
             </p>
-            {dokument.popust > 0 && postavke && (
+            {(dokument.popust > 0 || (dokument.doplacilo_nujnost ?? 0) > 0) && postavke && (
               <p className="mt-2 text-sm text-slate-600">
-                Brez popusta:{" "}
+                {(dokument.doplacilo_nujnost ?? 0) > 0 ? "Osnovna cena" : "Brez popusta"}:{" "}
                 <span className="font-semibold text-slate-900">
                   {oblikujZnesek(cenaBrezPopusta)}
                 </span>
@@ -472,6 +472,14 @@ export default async function DokumentPage({
             <p className="mt-1 text-sm text-slate-600">
               Popust: {dokument.popust} %
             </p>
+            {(dokument.doplacilo_nujnost ?? 0) > 0 && (
+              <p className="mt-1 text-sm font-medium text-amber-700">
+                Nujna izdelava: +{dokument.doplacilo_nujnost} %
+                {(dokument.doplacilo_nujnost ?? 0) >= 30
+                  ? " (rok na dan sprejema)"
+                  : " (rok do 3 dni od sprejema)"}
+              </p>
+            )}
             {!jePartner && (
               <PlaciloInPopust
                 placano={dokument.placano}

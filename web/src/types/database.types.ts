@@ -79,6 +79,7 @@ export type Database = {
           datum_sprejema: string
           dokoncano: boolean
           dokoncano_at: string | null
+          doplacilo_nujnost: number | null
           id: number
           izdal_ime: string
           izdal_uporabnik_id: number | null
@@ -106,6 +107,7 @@ export type Database = {
           datum_sprejema?: string
           dokoncano?: boolean
           dokoncano_at?: string | null
+          doplacilo_nujnost?: number | null
           id?: number
           izdal_ime: string
           izdal_uporabnik_id?: number | null
@@ -133,6 +135,7 @@ export type Database = {
           datum_sprejema?: string
           dokoncano?: boolean
           dokoncano_at?: string | null
+          doplacilo_nujnost?: number | null
           id?: number
           izdal_ime?: string
           izdal_uporabnik_id?: number | null
